@@ -12,10 +12,7 @@ diff --git a/code/extensions/js-debug/package-lock.json b/code/extensions/js-deb
 index f5ee71d4..c351a330 100644
 --- a/code/extensions/js-debug/package-lock.json
 +++ b/code/extensions/js-debug/package-lock.json
-@@ -7,7 +7,6 @@
-     "": {
-       "name": "js-debug",
-       "version": "1.140.0",
+@@ -10,4 +11,3 @@
 -      "hasInstallScript": true,
        "license": "MIT",
        "dependencies": {
