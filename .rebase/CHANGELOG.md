@@ -17,6 +17,13 @@ https://github.com/che-incubator/che-code/pull/867
 - code/build/agent-sdk/agents/claude/package.json
 ---
 
+#### @sbouchet
+https://github.com/che-incubator/che-code/pull/
+- code/build/package.json
+- code/extensions/copilot/package.json
+- code/extensions/notebook-renderers/package.json
+---
+
 #### @RomanNikitenko
 https://github.com/che-incubator/che-code/pull/864
 

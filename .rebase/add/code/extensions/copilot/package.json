@@ -6,6 +6,7 @@
         "express": {
             "proxy-addr": "^2.0.8",
             "body-parser": "^2.4.0"
-        }
+        },
+        "parse5": "^8.1.1"
     }
 }
