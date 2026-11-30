@@ -27,7 +27,7 @@ jobs:
           npm install
       - name: Run test coverage report
         run: |
-          npx jest --coverage
+          npm test
       - name: Upload Code Coverage Report
         uses: codecov/codecov-action@v7
         with:
