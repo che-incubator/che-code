@@ -1,4 +1,4 @@
-name: Code Coverage Report
+name: Generate and Publish Code Coverage Report
 
 permissions:
   contents: read
