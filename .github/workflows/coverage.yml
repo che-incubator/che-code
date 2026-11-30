@@ -24,7 +24,7 @@ jobs:
       - name: Install npm dependencies
         run: |
           npm install --global node-gyp@11
-          npm install
+          npm install --ignore-scripts
       - name: Run test coverage report
         run: |
           npx jest --coverage
