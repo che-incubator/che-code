@@ -83,7 +83,10 @@ for rc in $HOME/.profile $HOME/.bashrc; do
   fi
 done
 
-env | sed -e 's|^|export |' -e 's|=|="|' -e 's|$|"|' > $HOME/.sshd_profile
+# Some containers may set LD_LIBRARY_PATH globally
+# Remote extension hosts that bundle their own libraries would break
+
+env | grep -v '^LD_LIBRARY_PATH=' | sed -e 's|^|export |' -e 's|=|="|' -e 's|$|"|' > $HOME/.sshd_profile
 echo 'export PATH=$PATH:$HOME/bin' >> $HOME/.sshd_profile
 
 # Configure SSHD as non-root user
