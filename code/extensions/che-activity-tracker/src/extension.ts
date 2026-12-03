@@ -55,4 +55,4 @@ async function getWorkspaceService(): Promise<WorkspaceService> {
 	}
 }
 
-export function deactivate() {}
+export function deactivate() { }

@@ -15,28 +15,28 @@
  */
 const vscode: any = {};
 export class EventEmitter {
-  constructor() { }
-  fire() { }
+	constructor() { }
+	fire() { }
 }
 
 export enum TreeItemCollapsibleState {
-  None,
-  Collapsed,
-  Expanded,
+	None,
+	Collapsed,
+	Expanded,
 }
 
 vscode.extensions = {};
 const extensionsExports = {};
 
 vscode.extensions.setExtensionExport = (name: string, value: any): void => {
-  (extensionsExports as any)[name] = value;
+	(extensionsExports as any)[name] = value;
 };
 
 vscode.extensions.getExtension = (name: string): any => {
-  return {
-    activate: jest.fn(),
-    exports: (extensionsExports as any)[name],
-  };
+	return {
+		activate: jest.fn(),
+		exports: (extensionsExports as any)[name],
+	};
 };
 
 

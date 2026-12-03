@@ -47,7 +47,7 @@ export class DefaultExtensionsInstaller extends Disposable {
 
 		this.logService.info('DefaultExtensionsInstaller: Waiting for gallery service to be enabled');
 		this.logService.info(`DefaultExtensionsInstaller: Current gallery manifest status: ${this.extensionGalleryManifestService.extensionGalleryManifestStatus}`);
-		
+
 		// Use the barrier approach as the primary mechanism - it waits until the manifest is actually set
 		// The barrier in getExtensionGalleryManifest() will block until the client sets the manifest via IPC
 		return Promise.race([
@@ -67,7 +67,7 @@ export class DefaultExtensionsInstaller extends Disposable {
 					return false;
 				}
 			})(),
-			
+
 			// Secondary: Event-based waiting (fires when status changes)
 			new Promise<boolean>((resolve) => {
 				const timeout = setTimeout(() => {
@@ -144,7 +144,7 @@ export class DefaultExtensionsInstaller extends Disposable {
 				const vsixUri = URI.file(vsixPath);
 				const manifest = await this.extensionManagementService.getManifest(vsixUri);
 				const extensionId = getGalleryExtensionId(manifest.publisher, manifest.name);
-				
+
 				if (installedExtensionIds.has(extensionId.toLowerCase())) {
 					this.logService.debug(`DefaultExtensionsInstaller: Extension ${extensionId} is already installed, skipping ${vsixPath}`);
 				} else {

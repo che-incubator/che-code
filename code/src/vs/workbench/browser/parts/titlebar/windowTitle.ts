@@ -412,7 +412,7 @@ export class WindowTitle extends Disposable {
 		});
 	}
 
-	getHeader(): string | undefined{
+	getHeader(): string | undefined {
 		return this.configurationService.getValue<string>(WindowSettingNames.header);
 	}
 

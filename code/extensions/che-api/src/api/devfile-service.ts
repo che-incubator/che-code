@@ -11,17 +11,17 @@
 /* eslint-disable header/header */
 
 import {
-  V1alpha2DevWorkspaceSpecTemplate
+	V1alpha2DevWorkspaceSpecTemplate
 } from '@devfile/api';
 
 export const DevfileService = Symbol('DevfileService');
 
 export interface DevfileService {
-  // Provides raw content of the devfile as a string
-  getRaw(): Promise<string>;
-  // Get structured object of the devfile
-  get(): Promise<V1alpha2DevWorkspaceSpecTemplate>;
+	// Provides raw content of the devfile as a string
+	getRaw(): Promise<string>;
+	// Get structured object of the devfile
+	get(): Promise<V1alpha2DevWorkspaceSpecTemplate>;
 
-  // Update the devfile based on the given content
-  updateDevfile(devfile: V1alpha2DevWorkspaceSpecTemplate): Promise<void>;
+	// Update the devfile based on the given content
+	updateDevfile(devfile: V1alpha2DevWorkspaceSpecTemplate): Promise<void>;
 }

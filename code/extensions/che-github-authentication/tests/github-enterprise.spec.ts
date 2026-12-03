@@ -13,17 +13,17 @@
 import { GitHubEnterpriseAuthProvider } from '../src/github-enterprise';
 
 describe('GitHubEnterpriseAuthProvider', () => {
-  const provider = new GitHubEnterpriseAuthProvider();
+	const provider = new GitHubEnterpriseAuthProvider();
 
-  test('has no sessions', async () => {
-    await expect(provider.getSessions([])).resolves.toEqual([]);
-  });
+	test('has no sessions', async () => {
+		await expect(provider.getSessions([])).resolves.toEqual([]);
+	});
 
-  test('rejects sign-in attempts', async () => {
-    await expect(provider.createSession(['repo'])).rejects.toThrow('GitHub Enterprise is not supported in Eclipse Che');
-  });
+	test('rejects sign-in attempts', async () => {
+		await expect(provider.createSession(['repo'])).rejects.toThrow('GitHub Enterprise is not supported in Eclipse Che');
+	});
 
-  test('removing a session does nothing', async () => {
-    await expect(provider.removeSession('id')).resolves.toBeUndefined();
-  });
+	test('removing a session does nothing', async () => {
+		await expect(provider.removeSession('id')).resolves.toBeUndefined();
+	});
 });

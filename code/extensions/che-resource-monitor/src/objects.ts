@@ -11,23 +11,23 @@
 /* eslint-disable header/header */
 
 export interface Container {
-  name: string;
-  cpuLimit?: number;
-  memoryLimit?: number;
-  cpuUsed?: number;
-  memoryUsed?: number;
+	name: string;
+	cpuLimit?: number;
+	memoryLimit?: number;
+	cpuUsed?: number;
+	memoryUsed?: number;
 }
 
 export interface Resource {
-  cpu: string;
-  memory: string;
+	cpu: string;
+	memory: string;
 }
 
 export interface Metrics {
-  containers: MetricContainer[];
+	containers: MetricContainer[];
 }
 
 export interface MetricContainer {
-  name: string;
-  usage: Resource;
+	name: string;
+	usage: Resource;
 }

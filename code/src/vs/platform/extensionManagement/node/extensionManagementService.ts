@@ -157,7 +157,7 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 			}
 
 			const allowedToInstall = this.allowedExtensionsService.isAllowed({ id: extensionId, version: manifest.version, publisherDisplayName: undefined });
-			assertVSIXInstallAllowed(this.configurationService, this.logService, options); 
+			assertVSIXInstallAllowed(this.configurationService, this.logService, options);
 			if (allowedToInstall !== true) {
 				this.logService.info(`ExtensionManagementService: Installation of the extension ${extensionId} is not allowed: ${allowedToInstall.value}.`);
 				throw new Error(nls.localize('notAllowed', "This extension cannot be installed because {0}", allowedToInstall.value));
