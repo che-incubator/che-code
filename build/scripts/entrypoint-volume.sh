@@ -124,7 +124,9 @@ export LD_SANITIZE_SCOPE="${LD_SANITIZE_SCOPE:-terminal}"
 
 # Start the machine-exec component in background
 export MACHINE_EXEC_PORT=3333
-nohup ./machine-exec --url "127.0.0.1:${MACHINE_EXEC_PORT}" &
+# machine-exec only listens on loopback, so authentication is explicitly disabled.
+# NO_AUTH is used instead of --no-auth so that older binaries, which reject unknown flags, keep starting.
+NO_AUTH=true nohup ./machine-exec --url "127.0.0.1:${MACHINE_EXEC_PORT}" &
 
 if [ -z "$VSCODE_NODEJS_RUNTIME_DIR" ]; then
   export VSCODE_NODEJS_RUNTIME_DIR="$(pwd)"
