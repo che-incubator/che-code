@@ -27,6 +27,9 @@ export const all = Object.freeze<string[]>([
 	'!extensions/**/out*/**',
 	'!extensions/**/*-out/**',
 	'!test/**/out/**',
+
+	// CHECODE: jest coverage output of che extensions
+	'!extensions/**/coverage/**',
 	'!**/node_modules/**',
 	'!**/*.js.map',
 	'!**/*.tsbuildinfo',
@@ -127,6 +130,9 @@ export const indentationFilter = Object.freeze<string[]>([
 	// except multiple specific files
 	'!**/package.json',
 	'!**/package-lock.json',
+
+	// CHECODE: /proc-style test fixtures mimic kernel output where leading spaces are load-bearing for the parser
+	'!**/*.stdout',
 
 	// except multiple specific folders
 	'!**/codicon/**',
