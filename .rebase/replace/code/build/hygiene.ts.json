@@ -5,6 +5,6 @@
   },
   {
     "from": "const copyrights = es.through(function (file: VinylFileWithLines) {\n\t\tconst lines = file.__lines;",
-    "by": "const copyrights = es.through(function (file: VinylFileWithLines) {\n\t\t// CHECODE: skip che relative copyright files\n\t\tif (/^.*\\/vs\\/server\\/che.*/.test(file.relative)) {\n\t\t\tthis.emit('data', file);\n\t\t\treturn;\n\t\t}\n\t\tconst lines = file.__lines;"
+    "by": "const copyrights = es.through(function (file: VinylFileWithLines) {\n\t\t// CHECODE: skip che relative copyright files\n\t\tif (\n\t\t\t/^.*\\/vs\\/server\\/che.*/.test(file.relative) ||\n\t\t\t/^extensions\\/che-[^/]+\\//.test(file.relative) ||\n\t\t\t/^extensions\\/github-authentication\\/src\\/device-flow\\.ts$/.test(file.relative) ||\n\t\t\t/^src\\/vs\\/.*\\/che\\//.test(file.relative) ||\n\t\t\t/^build\\/next\\/che\\//.test(file.relative)\n\t\t) {\n\t\t\tthis.emit('data', file);\n\t\t\treturn;\n\t\t}\n\t\tconst lines = file.__lines;"
   }
 ]

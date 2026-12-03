@@ -12,11 +12,11 @@
 
 // Mock @kubernetes/client-node to avoid ESM issues in Jest
 jest.mock('@kubernetes/client-node', () => ({
-  KubeConfig: jest.fn(),
-  CoreV1Api: jest.fn(),
-  AppsV1Api: jest.fn(),
-  RbacAuthorizationV1Api: jest.fn(),
-  CustomObjectsApi: jest.fn(),
+	KubeConfig: jest.fn(),
+	CoreV1Api: jest.fn(),
+	AppsV1Api: jest.fn(),
+	RbacAuthorizationV1Api: jest.fn(),
+	CustomObjectsApi: jest.fn(),
 }));
 
 import 'reflect-metadata';
@@ -30,45 +30,45 @@ jest.mock('execa');
 jest.mock('@kubernetes/client-node');
 
 describe('Test K8sHelper', () => {
-  let container: Container;
-  let k8sHelper: K8sHelper;
+	let container: Container;
+	let k8sHelper: K8sHelper;
 
-  beforeEach(() => {
-    container = new Container();
-    container.bind(K8sHelper).toSelf().inSingletonScope();
-    k8sHelper = container.get(K8sHelper);
-  });
+	beforeEach(() => {
+		container = new Container();
+		container.bind(K8sHelper).toSelf().inSingletonScope();
+		k8sHelper = container.get(K8sHelper);
+	});
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-    jest.resetAllMocks();
-  });
+	afterEach(() => {
+		jest.restoreAllMocks();
+		jest.resetAllMocks();
+	});
 
-  test('get API', async () => {
-    const initConfigSpy = jest.spyOn(k8sHelper, 'initConfig');
-    const loadFromDefaultMethod = jest.fn();
-    const makeApiClientMethod = jest.fn();
+	test('get API', async () => {
+		const initConfigSpy = jest.spyOn(k8sHelper, 'initConfig');
+		const loadFromDefaultMethod = jest.fn();
+		const makeApiClientMethod = jest.fn();
 
-    const kubeConfigMock = {
-      loadFromDefault: loadFromDefaultMethod,
-      makeApiClient: makeApiClientMethod,
-    } as any;
-    initConfigSpy.mockReturnValue(kubeConfigMock);
+		const kubeConfigMock = {
+			loadFromDefault: loadFromDefaultMethod,
+			makeApiClient: makeApiClientMethod,
+		} as any;
+		initConfigSpy.mockReturnValue(kubeConfigMock);
 
-    const makeApiClientResult = { foo: 'bar' };
-    makeApiClientMethod.mockReturnValue(makeApiClientResult);
+		const makeApiClientResult = { foo: 'bar' };
+		makeApiClientMethod.mockReturnValue(makeApiClientResult);
 
-    const coreApi = k8sHelper.getCoreApi();
-    expect(loadFromDefaultMethod).toBeCalled();
-    expect(makeApiClientMethod).toBeCalled();
-    expect(coreApi).toBe(makeApiClientResult);
+		const coreApi = k8sHelper.getCoreApi();
+		expect(loadFromDefaultMethod).toBeCalled();
+		expect(makeApiClientMethod).toBeCalled();
+		expect(coreApi).toBe(makeApiClientResult);
 
-    const newCall = k8sHelper.getCoreApi();
-    expect(newCall).toEqual(coreApi);
-  });
+		const newCall = k8sHelper.getCoreApi();
+		expect(newCall).toEqual(coreApi);
+	});
 
-  test('config', async () => {
-    const config = k8sHelper.initConfig();
-    expect(config).toBeDefined();
-  });
+	test('config', async () => {
+		const config = k8sHelper.initConfig();
+		expect(config).toBeDefined();
+	});
 });

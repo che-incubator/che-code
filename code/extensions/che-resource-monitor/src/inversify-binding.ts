@@ -15,16 +15,16 @@ import { K8sHelper } from './k8s-helper';
 import { ResourceMonitor } from './resource-monitor';
 
 export class InversifyBinding {
-  private container!: Container;
+	private container!: Container;
 
-  constructor() {}
+	constructor() { }
 
-  public async initBindings(): Promise<Container> {
-    this.container = new Container();
+	public async initBindings(): Promise<Container> {
+		this.container = new Container();
 
-    this.container.bind(K8sHelper).toSelf().inSingletonScope();
-    this.container.bind(ResourceMonitor).toSelf().inSingletonScope();
+		this.container.bind(K8sHelper).toSelf().inSingletonScope();
+		this.container.bind(ResourceMonitor).toSelf().inSingletonScope();
 
-    return this.container;
-  }
+		return this.container;
+	}
 }

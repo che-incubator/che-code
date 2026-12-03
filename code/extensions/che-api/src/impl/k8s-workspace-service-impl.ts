@@ -18,69 +18,69 @@ import { WorkspaceService } from '../api/workspace-service';
 
 @injectable()
 export class K8sWorkspaceServiceImpl implements WorkspaceService {
-  @inject(K8SServiceImpl)
-  private k8SService!: K8SServiceImpl;
+	@inject(K8SServiceImpl)
+	private k8SService!: K8SServiceImpl;
 
-  @inject(K8sDevWorkspaceEnvVariables)
-  private env!: K8sDevWorkspaceEnvVariables;
+	@inject(K8sDevWorkspaceEnvVariables)
+	private env!: K8sDevWorkspaceEnvVariables;
 
-  public async getNamespace(): Promise<string> {
-    return this.env.getWorkspaceNamespace();
-  }
+	public async getNamespace(): Promise<string> {
+		return this.env.getWorkspaceNamespace();
+	}
 
-  public async getWorkspaceId(): Promise<string> {
-    return this.env.getWorkspaceId();
-  }
+	public async getWorkspaceId(): Promise<string> {
+		return this.env.getWorkspaceId();
+	}
 
-  public async getPodName(): Promise<string> {
-    return this.env.getWorkspacePodName();
-  }
+	public async getPodName(): Promise<string> {
+		return this.env.getWorkspacePodName();
+	}
 
-  private machineExecPortFault = false;
+	private machineExecPortFault = false;
 
-  public async updateWorkspaceActivity(): Promise<void> {
-    if (this.machineExecPortFault) {
-      // no need to check the environment variable again
-      return;
-    }
+	public async updateWorkspaceActivity(): Promise<void> {
+		if (this.machineExecPortFault) {
+			// no need to check the environment variable again
+			return;
+		}
 
-    if (!process.env.MACHINE_EXEC_PORT) {
-      this.machineExecPortFault = true;
-      throw new Error('Environment variable MACHINE_EXEC_PORT not found.');
-    }
+		if (!process.env.MACHINE_EXEC_PORT) {
+			this.machineExecPortFault = true;
+			throw new Error('Environment variable MACHINE_EXEC_PORT not found.');
+		}
 
-    const requestUrl = `http://127.0.0.1:${process.env.MACHINE_EXEC_PORT}/activity/tick`;
-    const response = await fetch(requestUrl, { method: 'POST' });
-    if (!response.ok) {
-      const message = await response.text();
-      throw new Error(`Activity tick request failed: ${response.status} ${response.statusText} - ${message}`);
-    }
-  }
+		const requestUrl = `http://127.0.0.1:${process.env.MACHINE_EXEC_PORT}/activity/tick`;
+		const response = await fetch(requestUrl, { method: 'POST' });
+		if (!response.ok) {
+			const message = await response.text();
+			throw new Error(`Activity tick request failed: ${response.status} ${response.statusText} - ${message}`);
+		}
+	}
 
-  // stopping the workspace is changing the started state to false
-  public async stop(): Promise<void> {
-    const customObjectsApi = this.k8SService.makeApiClient(k8s.CustomObjectsApi);
-    const group = 'workspace.devfile.io';
-    const version = 'v1alpha2';
-    const namespace = this.env.getWorkspaceNamespace();
-    const plural = 'devworkspaces';
-    const name = this.env.getWorkspaceName();
-    const patch = [
-      {
-        op: 'replace',
-        path: '/spec/started',
-        value: false,
-      },
-    ];
+	// stopping the workspace is changing the started state to false
+	public async stop(): Promise<void> {
+		const customObjectsApi = this.k8SService.makeApiClient(k8s.CustomObjectsApi);
+		const group = 'workspace.devfile.io';
+		const version = 'v1alpha2';
+		const namespace = this.env.getWorkspaceNamespace();
+		const plural = 'devworkspaces';
+		const name = this.env.getWorkspaceName();
+		const patch = [
+			{
+				op: 'replace',
+				path: '/spec/started',
+				value: false,
+			},
+		];
 
-    // TODO: In v1.4.0, content-type header is automatically set for patch operations
-    await customObjectsApi.patchNamespacedCustomObject({
-      group: group,
-      version: version,
-      namespace: namespace,
-      plural: plural,
-      name: name,
-      body: patch,
-    });
-  }
+		// TODO: In v1.4.0, content-type header is automatically set for patch operations
+		await customObjectsApi.patchNamespacedCustomObject({
+			group: group,
+			version: version,
+			namespace: namespace,
+			plural: plural,
+			name: name,
+			body: patch,
+		});
+	}
 }

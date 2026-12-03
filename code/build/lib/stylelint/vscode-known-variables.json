@@ -275,6 +275,7 @@
 		"--vscode-editorGroupHeader-noTabsBackground",
 		"--vscode-editorGroupHeader-tabsBackground",
 		"--vscode-editorGroupHeader-tabsBorder",
+		"--vscode-editorGroupHeader-tabsForeground",
 		"--vscode-editorGutter-addedBackground",
 		"--vscode-editorGutter-addedSecondaryBackground",
 		"--vscode-editorGutter-background",
