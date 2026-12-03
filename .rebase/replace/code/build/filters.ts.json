@@ -1,0 +1,10 @@
+[
+  {
+    "from": "\t'!extensions/**/*-out/**',\n\t'!test/**/out/**',",
+    "by": "\t'!extensions/**/*-out/**',\n\t'!test/**/out/**',\n\n\t// CHECODE: jest coverage output of che extensions\n\t'!extensions/**/coverage/**',"
+  },
+  {
+    "from": "\t'!**/package.json',\n\t'!**/package-lock.json',",
+    "by": "\t'!**/package.json',\n\t'!**/package-lock.json',\n\n\t// CHECODE: /proc-style test fixtures mimic kernel output where leading spaces are load-bearing for the parser\n\t'!**/*.stdout',"
+  }
+]

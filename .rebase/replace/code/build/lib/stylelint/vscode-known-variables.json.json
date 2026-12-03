@@ -2,5 +2,9 @@
   {
     "from": "\t\t\"--vscode-inactiveSessionView-foreground\",\n\t\t\"--vscode-badge-background\",",
     "by": "\t\t\"--vscode-inactiveSessionView-foreground\",\n\t\t\"--vscode-agentStatusIndicator-labelForeground\",\n\t\t\"--vscode-badge-background\","
+  },
+  {
+    "from": "\t\t\"--vscode-editorGroupHeader-tabsBorder\",",
+    "by": "\t\t\"--vscode-editorGroupHeader-tabsBorder\",\n\t\t\"--vscode-editorGroupHeader-tabsForeground\","
   }
 ]
