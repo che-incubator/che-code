@@ -43,7 +43,7 @@ export async function initialize(context: vscode.ExtensionContext): Promise<void
 	if (deviceCodeFlow) {
 		vscode.commands.executeCommand('setContext', 'github-authentication.device-code-flow.enabled', true);
 		logger.info('Device Code flow is enabled');
-		
+
 		context.subscriptions.push(
 			vscode.commands.registerCommand('github-authentication.device-code-flow', (scopes: string) => {
 				return getToken(scopes);
