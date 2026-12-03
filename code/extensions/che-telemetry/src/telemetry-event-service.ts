@@ -11,44 +11,44 @@
 import { EventId } from "./constants";
 
 export type TelemetryService = {
-    submitTelemetryEvent: (
-        id: string,
-        ownerId: string,
-        ip: string|undefined,
-        agent: string|undefined,
-        resolution: string|undefined,
-        properties: [string, string][]
-    ) => Promise<void>;
+	submitTelemetryEvent: (
+		id: string,
+		ownerId: string,
+		ip: string | undefined,
+		agent: string | undefined,
+		resolution: string | undefined,
+		properties: [string, string][]
+	) => Promise<void>;
 };
 
 /**
  * Telemetry API to send events to the telemetry service
  */
 export class TelemetryEventService {
-    private telemetryService: TelemetryService;
+	private telemetryService: TelemetryService;
 
-    constructor(telemetryService: TelemetryService) {
-        this.telemetryService = telemetryService;
-    }
+	constructor(telemetryService: TelemetryService) {
+		this.telemetryService = telemetryService;
+	}
 
-    /**
-     * Sends an event to the telemetry service
-     * @param id the event id
-     * @param ownerId the owner id
-     * @param properties optional properties for this event
-     */
-    async sendEvent(
-        id: EventId,
-        ownerId: string,
-        properties: [string, string][]
-    ): Promise<void> {
-        this.telemetryService.submitTelemetryEvent(
-            id,
-            ownerId,
-            '',
-            '',
-            '',
-            properties
-        );
-    }
+	/**
+	 * Sends an event to the telemetry service
+	 * @param id the event id
+	 * @param ownerId the owner id
+	 * @param properties optional properties for this event
+	 */
+	async sendEvent(
+		id: EventId,
+		ownerId: string,
+		properties: [string, string][]
+	): Promise<void> {
+		this.telemetryService.submitTelemetryEvent(
+			id,
+			ownerId,
+			'',
+			'',
+			'',
+			properties
+		);
+	}
 }

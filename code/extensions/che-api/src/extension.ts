@@ -31,49 +31,49 @@ import { Logger } from './logger';
 
 export async function activate(_extensionContext: vscode.ExtensionContext): Promise<Api> {
 
-    const container = new Container();
-    container.bind(K8sDevfileServiceImpl).toSelf().inSingletonScope();
-    container.bind(DevfileService).to(K8sDevfileServiceImpl).inSingletonScope();
-    container.bind(WorkspaceService).to(K8sWorkspaceServiceImpl).inSingletonScope();
-    container.bind(K8SServiceImpl).toSelf().inSingletonScope();
-    container.bind(K8SService).to(K8SServiceImpl).inSingletonScope();
-    container.bind(K8sDevWorkspaceEnvVariables).toSelf().inSingletonScope();
-    container.bind(GithubServiceImpl).toSelf().inSingletonScope();
-    container.bind(GithubService).to(GithubServiceImpl).inSingletonScope();
-    container.bind(TelemetryService).to(K8sTelemetryServiceImpl).inSingletonScope();
-    container.bind(Logger).toSelf().inSingletonScope();
+	const container = new Container();
+	container.bind(K8sDevfileServiceImpl).toSelf().inSingletonScope();
+	container.bind(DevfileService).to(K8sDevfileServiceImpl).inSingletonScope();
+	container.bind(WorkspaceService).to(K8sWorkspaceServiceImpl).inSingletonScope();
+	container.bind(K8SServiceImpl).toSelf().inSingletonScope();
+	container.bind(K8SService).to(K8SServiceImpl).inSingletonScope();
+	container.bind(K8sDevWorkspaceEnvVariables).toSelf().inSingletonScope();
+	container.bind(GithubServiceImpl).toSelf().inSingletonScope();
+	container.bind(GithubService).to(GithubServiceImpl).inSingletonScope();
+	container.bind(TelemetryService).to(K8sTelemetryServiceImpl).inSingletonScope();
+	container.bind(Logger).toSelf().inSingletonScope();
 
-    const devfileService = container.get(DevfileService) as DevfileService;
-    const workspaceService = container.get(WorkspaceService) as WorkspaceService;
-    const githubService = container.get(GithubService) as GithubService;
-    const telemetryService = container.get(TelemetryService) as TelemetryService;
-    const api: Api = {
-        getDevfileService(): DevfileService {
-            return devfileService;
-        },
-        getWorkspaceService(): WorkspaceService {
-            return workspaceService;
-        },
-        getGithubService(): GithubService {
-            return githubService;
-        },
-        getTelemetryService(): TelemetryService {
-            return telemetryService;
-        },
-    };
+	const devfileService = container.get(DevfileService) as DevfileService;
+	const workspaceService = container.get(WorkspaceService) as WorkspaceService;
+	const githubService = container.get(GithubService) as GithubService;
+	const telemetryService = container.get(TelemetryService) as TelemetryService;
+	const api: Api = {
+		getDevfileService(): DevfileService {
+			return devfileService;
+		},
+		getWorkspaceService(): WorkspaceService {
+			return workspaceService;
+		},
+		getGithubService(): GithubService {
+			return githubService;
+		},
+		getTelemetryService(): TelemetryService {
+			return telemetryService;
+		},
+	};
 
-    const k8sDevWorkspaceEnvVariables = container.get(K8sDevWorkspaceEnvVariables);
-    const dashboardUrl = k8sDevWorkspaceEnvVariables.getDashboardURL();
-    const workspaceNamespace = k8sDevWorkspaceEnvVariables.getWorkspaceNamespace();
-    const workspaceName = k8sDevWorkspaceEnvVariables.getWorkspaceName();
-    const projectsRoot = k8sDevWorkspaceEnvVariables.getProjectsRoot();
+	const k8sDevWorkspaceEnvVariables = container.get(K8sDevWorkspaceEnvVariables);
+	const dashboardUrl = k8sDevWorkspaceEnvVariables.getDashboardURL();
+	const workspaceNamespace = k8sDevWorkspaceEnvVariables.getWorkspaceNamespace();
+	const workspaceName = k8sDevWorkspaceEnvVariables.getWorkspaceName();
+	const projectsRoot = k8sDevWorkspaceEnvVariables.getProjectsRoot();
 
-    _extensionContext.environmentVariableCollection.replace('DASHBOARD_URL', dashboardUrl);
-    _extensionContext.environmentVariableCollection.replace('WORKSPACE_NAME', workspaceName);
-    _extensionContext.environmentVariableCollection.replace('WORKSPACE_NAMESPACE', workspaceNamespace);
-    _extensionContext.environmentVariableCollection.replace('PROJECTS_ROOT', projectsRoot);
+	_extensionContext.environmentVariableCollection.replace('DASHBOARD_URL', dashboardUrl);
+	_extensionContext.environmentVariableCollection.replace('WORKSPACE_NAME', workspaceName);
+	_extensionContext.environmentVariableCollection.replace('WORKSPACE_NAMESPACE', workspaceNamespace);
+	_extensionContext.environmentVariableCollection.replace('PROJECTS_ROOT', projectsRoot);
 
-    await container.get(K8SServiceImpl).ensureKubernetesServiceHostWhitelisted();
+	await container.get(K8SServiceImpl).ensureKubernetesServiceHostWhitelisted();
 
-    return api;
+	return api;
 }

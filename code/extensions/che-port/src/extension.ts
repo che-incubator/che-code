@@ -17,17 +17,17 @@ import { PortsPlugin } from './ports-plugin';
 let portsPlugin: PortsPlugin | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  // if not in a che context, do nothing
-  if (!process.env.DEVWORKSPACE_ID) {
-    return;
-  }
+	// if not in a che context, do nothing
+	if (!process.env.DEVWORKSPACE_ID) {
+		return;
+	}
 
-  portsPlugin = new PortsPlugin(context);
-  return portsPlugin.start();
+	portsPlugin = new PortsPlugin(context);
+	return portsPlugin.start();
 }
 
 export function deactivate(): void {
-  if (portsPlugin) {
-    portsPlugin.stop();
-  }
+	if (portsPlugin) {
+		portsPlugin.stop();
+	}
 }

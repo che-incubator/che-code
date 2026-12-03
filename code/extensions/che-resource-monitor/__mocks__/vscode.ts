@@ -31,7 +31,7 @@ vscode.window.showQuickPick = jest.fn();
 vscode.window.showWarningMessage = jest.fn();
 
 export class ThemeColor {
-  constructor(readonly id: string) { }
+	constructor(readonly id: string) { }
 }
 vscode.ThemeColor = ThemeColor;
 module.exports = vscode;

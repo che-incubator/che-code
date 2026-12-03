@@ -22,21 +22,21 @@ import * as vscode from 'vscode';
  * activation fails with a timeout when the provider is missing.
  */
 export class GitHubEnterpriseAuthProvider implements vscode.AuthenticationProvider {
-  private readonly sessionChangeEmitter = new vscode.EventEmitter<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent>();
+	private readonly sessionChangeEmitter = new vscode.EventEmitter<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent>();
 
-  get onDidChangeSessions(): vscode.Event<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent> {
-    return this.sessionChangeEmitter.event;
-  }
+	get onDidChangeSessions(): vscode.Event<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent> {
+		return this.sessionChangeEmitter.event;
+	}
 
-  async getSessions(_sessionScopes?: string[]): Promise<vscode.AuthenticationSession[]> {
-    return [];
-  }
+	async getSessions(_sessionScopes?: string[]): Promise<vscode.AuthenticationSession[]> {
+		return [];
+	}
 
-  async createSession(_scopes: string[]): Promise<vscode.AuthenticationSession> {
-    throw new Error('GitHub Enterprise is not supported in Eclipse Che');
-  }
+	async createSession(_scopes: string[]): Promise<vscode.AuthenticationSession> {
+		throw new Error('GitHub Enterprise is not supported in Eclipse Che');
+	}
 
-  async removeSession(_sessionId: string): Promise<void> {
-    // sessions are never created, so there is nothing to remove
-  }
+	async removeSession(_sessionId: string): Promise<void> {
+		// sessions are never created, so there is nothing to remove
+	}
 }

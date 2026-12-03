@@ -17,63 +17,63 @@ import * as net from 'net';
  * @author Florent Benoit
  */
 export class PortForwardServer {
-  private server: net.Server | undefined;
+	private server: net.Server | undefined;
 
-  constructor(
-    private readonly localPort: number,
-    private readonly remoteHost: string,
-    private readonly remotePort: number
-  ) { }
+	constructor(
+		private readonly localPort: number,
+		private readonly remoteHost: string,
+		private readonly remotePort: number
+	) { }
 
-  async start(): Promise<void> {
-    this.server = net.createServer(localsocket => {
-      const remotesocket = new net.Socket();
+	async start(): Promise<void> {
+		this.server = net.createServer(localsocket => {
+			const remotesocket = new net.Socket();
 
-      remotesocket.connect(this.remotePort, this.remoteHost);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      localsocket.on('connect', (_: any) => { });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      localsocket.on('data', (data: any) => {
-        remotesocket.write(data);
-      });
+			remotesocket.connect(this.remotePort, this.remoteHost);
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			localsocket.on('connect', (_: any) => { });
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			localsocket.on('data', (data: any) => {
+				remotesocket.write(data);
+			});
 
-      remotesocket.on('data', data => {
-        const flushed = localsocket.write(data);
-        if (!flushed) {
-          remotesocket.pause();
-        }
-      });
+			remotesocket.on('data', data => {
+				const flushed = localsocket.write(data);
+				if (!flushed) {
+					remotesocket.pause();
+				}
+			});
 
-      localsocket.on('drain', () => {
-        remotesocket.resume();
-      });
+			localsocket.on('drain', () => {
+				remotesocket.resume();
+			});
 
-      remotesocket.on('drain', () => {
-        localsocket.resume();
-      });
+			remotesocket.on('drain', () => {
+				localsocket.resume();
+			});
 
-      localsocket.on('close', _ => {
-        remotesocket.end();
-      });
+			localsocket.on('close', _ => {
+				remotesocket.end();
+			});
 
-      remotesocket.on('close', _ => {
-        localsocket.end();
-      });
-    });
+			remotesocket.on('close', _ => {
+				localsocket.end();
+			});
+		});
 
-    this.server.listen(this.localPort);
+		this.server.listen(this.localPort);
 
-    console.info(
-      'redirecting connections from 127.0.0.1:%d to %s:%d',
-      this.localPort,
-      this.remoteHost,
-      this.remotePort
-    );
-  }
+		console.info(
+			'redirecting connections from 127.0.0.1:%d to %s:%d',
+			this.localPort,
+			this.remoteHost,
+			this.remotePort
+		);
+	}
 
-  stop(): void {
-    if (this.server) {
-      this.server.close();
-    }
-  }
+	stop(): void {
+		if (this.server) {
+			this.server.close();
+		}
+	}
 }
