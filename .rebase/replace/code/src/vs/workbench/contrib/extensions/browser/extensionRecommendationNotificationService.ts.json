@@ -1,0 +1,10 @@
+[
+  {
+    "from": "\t\treturn config.ignoreRecommendations || !!config.showRecommendationsOnlyOnDemand;\n\t}\n\n\tasync promptImportantExtensionsInstallNotification",
+    "by": "\t\treturn config.ignoreRecommendations || !!config.showRecommendationsOnlyOnDemand;\n\t}\n\n\thasToInstallRecommendedExtensionsAutomatically(): boolean {\n\t\treturn this.configurationService.getValue('extensions.autoInstallRecommendations');\n\t}\n\n\tasync promptImportantExtensionsInstallNotification"
+  },
+  {
+    "from": "\t\treturn createCancelablePromise<RecommendationsNotificationResult>(async token => {\n\t\t\tlet accepted = false;",
+    "by": "\t\treturn createCancelablePromise<RecommendationsNotificationResult>(async token => {\n\t\t\tif (this.hasToInstallRecommendedExtensionsAutomatically()) {\n\t\t\t\tthis.extensionManagementService.installGalleryExtensions(extensions.map(e => ({ extension: e.gallery!, options: {} })));\n\t\t\t\treturn RecommendationsNotificationResult.Accepted;\n\t\t\t}\n\t\t\tlet accepted = false;"
+  }
+]
