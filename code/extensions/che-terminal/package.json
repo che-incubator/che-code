@@ -42,7 +42,7 @@
     "fs-extra": "^11.2.0",
     "js-yaml": "^4.3.2",
     "vscode-nls": "^5.2.0",
-    "ws": "^8.21.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/fs-extra": "^9.0.13",
