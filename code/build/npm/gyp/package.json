@@ -6,5 +6,10 @@
   "devDependencies": {
     "node-gyp": "^11.2.0"
   },
-  "scripts": {}
+  "scripts": {},
+  "overrides": {
+    "node-gyp": {
+      "tar": "^7.5.24"
+    }
+  }
 }
