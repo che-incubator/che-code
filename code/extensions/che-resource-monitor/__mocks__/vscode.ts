@@ -29,4 +29,9 @@ vscode.extensions.getExtension = jest.fn();
 vscode.window.createStatusBarItem = jest.fn();
 vscode.window.showQuickPick = jest.fn();
 vscode.window.showWarningMessage = jest.fn();
+
+export class ThemeColor {
+  constructor(readonly id: string) { }
+}
+vscode.ThemeColor = ThemeColor;
 module.exports = vscode;
