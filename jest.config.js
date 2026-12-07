@@ -16,6 +16,7 @@ module.exports = {
 	// project configs. The combined report for all projects lands in
 	// ./coverage at the repo root.
 	collectCoverage: true,
+	collectCoverageFrom: ['src/**/*.ts'],
 	coverageDirectory: '<rootDir>/coverage',
 	coverageReporters: ['json', 'lcov', 'text', 'clover'],
 };
