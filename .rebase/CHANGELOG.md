@@ -3,7 +3,7 @@
 The file to keep a list of changed files which will potentially help to resolve rebase conflicts.
 
 #### @sbouchet
-c5c58a7b8bf
+https://github.com/che-incubator/che-code/pull/874
 
 - code/package.json
 - code/remote/package.json
