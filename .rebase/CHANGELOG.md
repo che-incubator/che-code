@@ -835,3 +835,10 @@ https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
 ---
+
+#### @sbouchet
+6d26ff8f80272e4f9e68ca8314718c800af5bc14
+
+- code/extensions/markdown-language-features/package.json
+- code/extensions/mermaid-markdown-features/package.json
+---
