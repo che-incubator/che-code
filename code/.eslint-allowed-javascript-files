@@ -10,10 +10,13 @@
 
 .github/skills/heap-snapshot-analysis/helpers/streamSnapshot.mjs
 .vscode-test.js
+build/apply-extension-patches.js
+build/copy-extension-build-scripts.js
 build/azure-pipelines/common/installPlaywright.js
 build/azure-pipelines/github-check-run.js
 build/builtin/browser-main.js
 build/builtin/main.js
+build/extension-build-scripts/js-profile-visualizer.webpack.override.js
 build/npm/stubs/sharp/index.js
 build/codex/generate-protocol.mjs
 build/next/devTunnelsWebEntry.js

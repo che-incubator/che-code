@@ -10,7 +10,6 @@ const patches = [
 	'js-debug.patch',
 	'js-debug-companion.patch',
 	'js-profile-visualizer.patch',
-	'devfile.patch'
 ];
 
 function applyPatch(patchFile) {
