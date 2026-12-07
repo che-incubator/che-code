@@ -1,0 +1,15 @@
+# js-profile-visualizer is an upstream monorepo (packages/*, samples/, node_modules/,
+# sources, etc.) that che-code packages as a single built-in extension rooted at the
+# repo dir. Without a root .vscodeignore, `vsce ls` would package the whole repo
+# (~7 MB). Allowlist only the runtime files produced by .esbuild.ts: ignore
+# everything, then re-include the manifest, license, and the mirrored output/assets.
+**
+
+!package.json
+!LICENSE
+!out/
+!out/**
+!dist/
+!dist/**
+!resources/
+!resources/**

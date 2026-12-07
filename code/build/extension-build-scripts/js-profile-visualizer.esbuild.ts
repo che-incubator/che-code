@@ -44,6 +44,16 @@ for (const dir of ['out', 'dist']) {
 	fs.cpSync(tableOut, dest, { recursive: true });
 }
 
+// Static assets referenced by the manifest (e.g. `icon`) are resolved relative to
+// the extension root. They live in the table package, so mirror them to the repo
+// root too. The icon field stays "resources/icon.png" and now resolves.
+const tableResources = path.join(tableDir, 'resources');
+if (fs.existsSync(tableResources)) {
+	const dest = path.join(rootDir, 'resources');
+	fs.rmSync(dest, { recursive: true, force: true });
+	fs.cpSync(tableResources, dest, { recursive: true });
+}
+
 // Promote the table package's manifest to the repo root so `vsce ls` and VS Code
 // read it as the extension manifest. Point main/browser at the mirrored entry in
 // dist/ (the /out/ -> /dist/ rewrite then leaves these unchanged).

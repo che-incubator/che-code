@@ -53,19 +53,6 @@ index d8ba87211ac..aa92abbacbd 100644
        "requires": {}
      },
      "yocto-queue": {
-diff --git a/code/extensions/js-debug-companion/package.json b/code/extensions/js-debug-companion/package.json
-index 6bf61b8fcae..872a124c4c7 100644
---- a/code/extensions/js-debug-companion/package.json
-+++ b/code/extensions/js-debug-companion/package.json
-@@ -78,5 +78,8 @@
-     "execa": "^5.1.1",
-     "split2": "^4.2.0",
-     "ws": "^8.17.1"
-+  },
-+  "overrides": {
-+    "es5-ext": "npm:@unes/es5-ext@0.10.64-1"
-   }
- }
 -- 
 2.55.0
 

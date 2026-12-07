@@ -12,6 +12,7 @@ const scripts = {
 	'js-debug-companion.esbuild.ts': 'extensions/js-debug-companion',
 	'js-profile-visualizer.esbuild.ts': 'extensions/js-profile-visualizer',
 	'js-profile-visualizer.webpack.override.js': 'extensions/js-profile-visualizer',
+	'js-profile-visualizer.vscodeignore': 'extensions/js-profile-visualizer',
 	'devfile.esbuild.ts': 'extensions/devfile',
 };
 
@@ -25,6 +26,8 @@ for (const [scriptFile, extensionDir] of Object.entries(scripts)) {
 		destFile = '.esbuild.ts';
 	} else if (scriptFile.includes('.webpack.override.js')) {
 		destFile = 'webpack.override.js';
+	} else if (scriptFile.includes('.vscodeignore')) {
+		destFile = '.vscodeignore';
 	} else {
 		destFile = scriptFile;
 	}

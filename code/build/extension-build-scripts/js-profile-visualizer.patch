@@ -2,13 +2,7 @@ diff --git a/code/extensions/js-profile-visualizer/package.json b/code/extension
 index 7a7bf706eb3..edbc2a2ad76 100644
 --- a/code/extensions/js-profile-visualizer/package.json
 +++ b/code/extensions/js-profile-visualizer/package.json
-@@ -32,11 +31,12 @@
-     "tabWidth": 2
-   },
-   "overrides": {
--    "serialize-javascript": "^7.0.3"
-+    "serialize-javascript": "^7.0.3",
-+    "es5-ext": "npm:@unes/es5-ext@0.10.64-1"
+@@ -36,7 +36,7 @@
    },
    "devDependencies": {
      "@types/glob": "^8.1.0",
