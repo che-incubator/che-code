@@ -7,6 +7,9 @@ c5c58a7b8bf
 
 - code/package.json
 - code/remote/package.json
+- code/extensions/copilot/package.json
+- code/extensions/markdown-language-features/package.json
+- code/extensions/markdown-language-features/test-workspace/checkbox-count-extension/package.json
 ---
 
 #### @sbouchet
