@@ -3,7 +3,7 @@
     "bin": "out/vs/server/main.js",
     "dependencies": {
       "undici": "^7.30.2",
-      "ws": "^8.21.0",
+      "ws": "^8.23.1",
       "tar": "^7.5.22"
     },
     "devDependencies": {

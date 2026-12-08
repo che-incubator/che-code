@@ -166,7 +166,7 @@
     "vscode-oniguruma": "1.7.0",
     "vscode-regexpp": "^3.1.0",
     "vscode-textmate": "^9.3.2",
-    "ws": "^8.21.0",
+    "ws": "^8.23.1",
     "yauzl": "^3.3.1",
     "yazl": "^2.4.3",
     "zod": "^4.4.3"
@@ -306,6 +306,9 @@
     "follow-redirects": "^1.16.3",
     "express": {
       "body-parser": "^2.4.0"
+    },
+    "chrome-remote-interface": {
+      "ws": "^7.5.14"
     }
   },
   "repository": {
