@@ -835,3 +835,13 @@ https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
 ---
+
+#### @sbouchet
+78259a4735a
+
+- code/package.json
+- code/remote/package.json
+- code/extensions/copilot/package.json
+- code/extensions/copilot/chat-lib/package.json
+- code/extensions/notebook-renderers/package.json
+---
