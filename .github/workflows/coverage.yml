@@ -1,0 +1,39 @@
+name: Generate and Publish Code Coverage Report
+
+permissions:
+  contents: read
+  id-token: write
+
+on:
+  push:
+    branches: [main]
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set Up NodeJS
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install Ubuntu packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libkrb5-dev libx11-dev libxkbfile-dev build-essential pkg-config gcc-13 g++-13 libxkbcommon-dev libwayland-dev
+      - name: Install npm dependencies
+        run: |
+          npm install --global node-gyp@11
+          npm install
+      - name: Run test coverage report
+        run: |
+          npm test
+      - name: Upload Code Coverage Report
+        uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          flags: unit-tests
+          files: ${{ github.workspace }}/coverage/lcov.info
+          fail_ci_if_error: false

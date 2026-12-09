@@ -13,6 +13,12 @@
 import { AbstractInternalScanner, PortScanner } from '../../src/port-scanner';
 import * as fs from 'fs-extra';
 
+// With esModuleInterop, `import * as fs` compiles to a namespace object whose
+// properties are non-configurable getters, which jest.spyOn cannot redefine.
+// The getters delegate to the raw module, so spying on that object instead is
+// visible through every `import * as fs from 'fs-extra'` namespace.
+const fsExtra = require('fs-extra') as typeof fs;
+
 class DummyInternalScanner extends AbstractInternalScanner {
   async getListeningPortV4(): Promise<string> {
     return fs.readFile(__dirname + '/port-scanner-listen-ipv4.stdout', 'utf-8');
@@ -56,7 +62,7 @@ describe('Test Port Scanner with real path', () => {
 
   test('test no unhandled exception is thrown', async () => {
 
-    const spyReadfile = jest.spyOn(fs, 'readFile') as jest.Mock;
+    const spyReadfile = jest.spyOn(fsExtra, 'readFile') as jest.Mock;
     // mock ipv4 and ipv6 file content
     spyReadfile.mockResolvedValue('');
 
@@ -65,7 +71,7 @@ describe('Test Port Scanner with real path', () => {
   });
 
   test('should continue scanning IPv4 ports when IPv6 is unavailable', async () => {
-    const spyReadfile = jest.spyOn(fs, 'readFile') as jest.Mock;
+    const spyReadfile = jest.spyOn(fsExtra, 'readFile') as jest.Mock;
 
     spyReadfile
       .mockResolvedValueOnce('ipv4-content')
@@ -75,7 +81,7 @@ describe('Test Port Scanner with real path', () => {
   });
 
   test('should continue scanning IPv6 ports when IPv4 is unavailable', async () => {
-    const spyReadfile = jest.spyOn(fs, 'readFile') as jest.Mock;
+    const spyReadfile = jest.spyOn(fsExtra, 'readFile') as jest.Mock;
 
     spyReadfile
       .mockRejectedValueOnce(Object.assign(new Error('IPv4 is disabled'), { code: 'ENOENT' }))
@@ -85,7 +91,7 @@ describe('Test Port Scanner with real path', () => {
   });
 
   test('should return empty ports when both IPv4 and IPv6 are unavailable', async () => {
-    const spyReadfile = jest.spyOn(fs, 'readFile') as jest.Mock;
+    const spyReadfile = jest.spyOn(fsExtra, 'readFile') as jest.Mock;
 
     spyReadfile
       .mockRejectedValueOnce(Object.assign(new Error('IPv4 is disabled'), { code: 'ENOENT' }))
@@ -97,7 +103,7 @@ describe('Test Port Scanner with real path', () => {
   });
 
   test('should propagate errors other than ENOENT', async () => {
-    const spyReadfile = jest.spyOn(fs, 'readFile') as jest.Mock;
+    const spyReadfile = jest.spyOn(fsExtra, 'readFile') as jest.Mock;
 
     const error = Object.assign(new Error('Permission denied'), { code: 'EACCES' });
 

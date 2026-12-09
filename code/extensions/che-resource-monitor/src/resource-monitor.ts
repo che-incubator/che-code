@@ -59,7 +59,14 @@ export class ResourceMonitor {
       return;
     }
 
-    this.show();
+    // await: a floating promise here would surface errors (e.g. a failing
+    // metrics-server check) as unhandled rejections
+    await this.show();
+
+    // register the polling timer for disposal, so it does not outlive the
+    // extension (and does not keep test workers alive)
+    const metricsTimer = setInterval(() => this.getMetrics(), 5000);
+    context.subscriptions.push({ dispose: () => clearInterval(metricsTimer) });
   }
 
   async show(): Promise<void> {
@@ -69,8 +76,6 @@ export class ResourceMonitor {
     this.statusBarItem.text = this.MONITOR_WAIT_METRICS;
     this.statusBarItem.tooltip = 'Loading...';
     this.statusBarItem.show();
-
-    setInterval(() => this.getMetrics(), 5000);
   }
 
   async displayWithError(tooltip: string, warning: string) {
