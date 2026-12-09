@@ -3,6 +3,13 @@
 The file to keep a list of changed files which will potentially help to resolve rebase conflicts.
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/878
+
+- code/extensions/markdown-language-features/package.json
+- code/extensions/mermaid-markdown-features/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/874
 
 - code/package.json
@@ -834,11 +841,4 @@ https://github.com/che-incubator/che-code/pull/845
 https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
----
-
-#### @sbouchet
-6d26ff8f80272e4f9e68ca8314718c800af5bc14
-
-- code/extensions/markdown-language-features/package.json
-- code/extensions/mermaid-markdown-features/package.json
 ---
