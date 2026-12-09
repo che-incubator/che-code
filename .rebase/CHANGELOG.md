@@ -3,6 +3,15 @@
 The file to keep a list of changed files which will potentially help to resolve rebase conflicts.
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/879
+
+- code/package.json
+- code/remote/package.json
+- code/extensions/copilot/package.json
+- code/build/npm/gyp/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/874
 
 - code/package.json
@@ -834,13 +843,4 @@ https://github.com/che-incubator/che-code/pull/845
 https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
----
-
-#### @sbouchet
-c3d1e66b1340b68376eca908994f1eaa0e179a5e
-
-- code/package.json
-- code/remote/package.json
-- code/extensions/copilot/package.json
-- code/build/npm/gyp/package.json
 ---
