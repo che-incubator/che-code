@@ -25,6 +25,33 @@ export enum TreeItemCollapsibleState {
   Expanded,
 }
 
+export class Uri {
+  constructor(
+    readonly scheme: string,
+    readonly authority: string,
+    readonly path: string,
+    readonly query: string,
+    readonly fragment: string,
+  ) { }
+
+  static parse(value: string): Uri {
+    const match = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?/.exec(value);
+    if (match) {
+      return new Uri(match[1].toLowerCase(), match[2], match[3], match[4] ?? '', match[5] ?? '');
+    }
+    // plain filesystem path, e.g. icon paths resolved from __dirname
+    return new Uri('file', '', value, '', '');
+  }
+
+  static file(path: string): Uri {
+    return new Uri('file', '', path, '', '');
+  }
+
+  toString(): string {
+    return `${this.scheme}://${this.authority}${this.path}`;
+  }
+}
+
 vscode.extensions = {};
 const extensionsExports = {};
 
@@ -42,4 +69,12 @@ vscode.extensions.getExtension = (name: string): any => {
 
 vscode.EventEmitter = EventEmitter;
 vscode.TreeItemCollapsibleState = TreeItemCollapsibleState;
+vscode.Uri = Uri;
+vscode.commands = {
+  executeCommand: jest.fn(),
+  registerCommand: jest.fn(),
+};
+vscode.window = {
+  createTreeView: jest.fn(),
+};
 module.exports = vscode;

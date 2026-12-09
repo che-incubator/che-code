@@ -302,6 +302,14 @@ export class GithubServiceImpl implements GithubService {
     const credentialsFileContent = fs.readFileSync(GIT_CREDENTIALS_PATH).toString();
     const lines = credentialsFileContent.split('\n');
     for (const line of lines) {
+      if (!line.trim()) {
+        // skip empty lines, e.g. the trailing newline at the end of the file
+        continue;
+      }
+      const host = line.substring(line.indexOf('@') + 1).trim();
+      if (host !== 'github.com') {
+        continue;
+      }
       const token = line.substring(line.lastIndexOf(':') + 1, line.indexOf('@'));
       tokens.push(token);
     }
