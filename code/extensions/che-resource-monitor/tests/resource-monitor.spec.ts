@@ -32,14 +32,17 @@ import { SHOW_WARNING_MESSAGE_COMMAND } from '../src/constants';
 import { Container } from 'inversify';
 import { K8sHelper, K8SRawResponse } from '../src/k8s-helper';
 import { ResourceMonitor } from '../src/resource-monitor';
+import { StorageHelper } from '../src/storage-helper';
 
 // import { ResMon } from '../src/resource-monitor-plugin';
 
 describe('Test Resource Monitor Plugin', () => {
   let container: Container;
   const sendRawQueryMethod = jest.fn();
+  const getStorageInfoMethod = jest.fn();
   const createStatusBar = jest.fn();
   process.env.HOSTNAME = 'workspace';
+  process.env.PROJECTS_ROOT = '/projects';
 
   const namespace = 'che-namespace';
 
@@ -154,12 +157,24 @@ const statusBarItem: vscode.StatusBarItem = {
     } as any;
     getCoreApiMethod.mockReturnValue(coreApiMock);
 
+    const storageHelper = {
+      getStorageInfo: getStorageInfoMethod,
+    } as any;
+    // default: 100 GB total, 25 GB used, 75 GB available
+    getStorageInfoMethod.mockResolvedValue({ total: 100 * 1000 * 1000 * 1000, used: 25 * 1000 * 1000 * 1000, available: 75 * 1000 * 1000 * 1000 });
+
     container.bind(ResourceMonitor).toSelf().inSingletonScope();
     container.bind(K8sHelper).toConstantValue(k8sHelper);
+    container.bind(StorageHelper).toConstantValue(storageHelper);
 
     // Prepare StatusBarItem
     vscode.window.createStatusBarItem = createStatusBar;
     createStatusBar.mockReturnValue(statusBarItem);
+    // reset the shared mock so tests do not depend on each other
+    statusBarItem.text = '';
+    statusBarItem.tooltip = '';
+    statusBarItem.color = undefined;
+    statusBarItem.backgroundColor = undefined;
   });
 
   describe('show', () => {
@@ -265,7 +280,7 @@ const statusBarItem: vscode.StatusBarItem = {
         memoryUsed: 5242880,
       });
       // Check status bar
-      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 0.26/3.54 GB 7% $(pulse) CPU: 395 m');
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 0.26/3.54 GB 7% $(pulse) CPU: 395 m $(database) Disk: 25.00/100.00 GB 25%');
       expect(statusBarItem.color).toBe(undefined);
       expect(statusBarItem.tooltip).toBe('Workspace resources');
     });
@@ -354,7 +369,7 @@ const statusBarItem: vscode.StatusBarItem = {
 
       // Check status bar: totals across all containers, highlighted as warning
       // because the maven container exceeds 90% of its memory limit
-      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 1.06/3.54 GB 29% $(pulse) CPU: 395 m');
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 1.06/3.54 GB 29% $(pulse) CPU: 395 m $(database) Disk: 25.00/100.00 GB 25%');
       expect(statusBarItem.color).toEqual({ id: 'statusBarItem.warningForeground' });
       expect(statusBarItem.tooltip).toBe('maven container is using more than 90% of the available memory');
     });
@@ -401,7 +416,59 @@ const statusBarItem: vscode.StatusBarItem = {
         label: 'theia-idewf0',
         detail: 'Mem (MB): 5 (Used) / 536 (Limited) | CPU : 10m (Used) / not set (Limited)',
       };
-      expect(vscode.window.showQuickPick).toHaveBeenCalledWith([item1, item2, item3, item4, item5], {});
+      const item6: vscode.QuickPickItem = {
+        label: '/projects',
+        detail: 'Disk (GB): 25.0 (Used) / 75.0 (Available)',
+      };
+      expect(vscode.window.showQuickPick).toHaveBeenCalledWith([item1, item2, item3, item4, item5, item6], {});
+    });
+  });
+
+  describe('storage', () => {
+    test('Disk is not displayed when storage information cannot be read', async () => {
+      const podJson = await fs.readFile(path.join(__dirname, '_data', 'podInfo.json'), 'utf8');
+      const metricsJson = await fs.readFile(path.join(__dirname, '_data', 'limitedMemoryMetrics.json'), 'utf8');
+      const metricsInfo: K8SRawResponse = {
+        data: metricsJson,
+        error: '',
+        statusCode: 200,
+      };
+      const podName = 'workspace';
+
+      getStorageInfoMethod.mockResolvedValue(undefined);
+      mockListNamespacedPodMethod.mockResolvedValue({
+        items: [JSON.parse(podJson)],
+      });
+      sendRawQueryMethod.mockReturnValue(metricsInfo);
+      const resMonitor = container.get(ResourceMonitor);
+      await resMonitor.start(context, namespace, podName);
+      await resMonitor.getMetrics();
+
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 1.06/3.54 GB 29% $(pulse) CPU: 395 m');
+    });
+
+    test('Status bar is marked as warning when projects storage is more than 90% full', async () => {
+      const podJson = await fs.readFile(path.join(__dirname, '_data', 'podInfo.json'), 'utf8');
+      const metricsJson = await fs.readFile(path.join(__dirname, '_data', 'podMetrics.json'), 'utf8');
+      const metricsInfo: K8SRawResponse = {
+        data: metricsJson,
+        error: '',
+        statusCode: 200,
+      };
+      const podName = 'workspace';
+
+      getStorageInfoMethod.mockResolvedValue({ total: 100 * 1000 * 1000 * 1000, used: 95 * 1000 * 1000 * 1000, available: 5 * 1000 * 1000 * 1000 });
+      mockListNamespacedPodMethod.mockResolvedValue({
+        items: [JSON.parse(podJson)],
+      });
+      sendRawQueryMethod.mockReturnValue(metricsInfo);
+      const resMonitor = container.get(ResourceMonitor);
+      await resMonitor.start(context, namespace, podName);
+      await resMonitor.getMetrics();
+
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 0.26/3.54 GB 7% $(pulse) CPU: 395 m $(database) Disk: 95.00/100.00 GB 95%');
+      expect(statusBarItem.color).toEqual({ id: 'statusBarItem.warningForeground' });
+      expect(statusBarItem.tooltip).toBe("The '/projects' storage is using more than 90% of the available disk space");
     });
   });
   describe('start', () => {
@@ -459,6 +526,7 @@ const statusBarItem: vscode.StatusBarItem = {
       } as any;
       mockSendQueryMethod.mockReturnValue(response);
       newContainer.bind(K8sHelper).toConstantValue(k8sHelper);
+      newContainer.bind(StorageHelper).toConstantValue({ getStorageInfo: getStorageInfoMethod } as any);
 
       const resMonitor = newContainer.get(ResourceMonitor);
       await expect(resMonitor.requestMetricsServer()).rejects.toThrow('Cannot connect to Metrics Server. Status code: 503. Error: service unavailable');

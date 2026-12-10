@@ -72,3 +72,20 @@ export function convertToMilliCPU(unit: string | undefined): number {
     return parseInt(unit) * 1000;
   }
 }
+
+/**
+ * Formats a `used/total` bytes ratio as `used/total UNIT pct%`, with the
+ * same GB (two decimals) / MB (rounded) convention as the memory display.
+ */
+export function formatUsedOverTotal(used: number, total: number): string {
+  if (total <= 0) {
+    return '0/0 MB 0%';
+  }
+  const useGigabytes = total > Units.G;
+  const unit = useGigabytes ? Units.G : Units.M;
+  const unitId = useGigabytes ? 'GB' : 'MB';
+  const usedValue = useGigabytes ? (used / unit).toFixed(2) : String(Math.floor(used / unit));
+  const totalValue = useGigabytes ? (total / unit).toFixed(2) : String(Math.floor(total / unit));
+  const percent = Math.floor((used / total) * 100);
+  return `${usedValue}/${totalValue} ${unitId} ${percent}%`;
+}

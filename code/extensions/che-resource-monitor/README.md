@@ -4,4 +4,7 @@
 
 ## Features
 
-This extension provides resource monitoring for Eclipse Che Workspace Pod
+This extension provides resource monitoring for Eclipse Che Workspace Pod:
+
+- memory and CPU usage of the workspace pod containers (from the cluster Metrics Server)
+- usage of the projects storage (the `PROJECTS_ROOT` path, `/projects` by default)
