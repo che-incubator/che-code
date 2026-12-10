@@ -265,7 +265,10 @@
     "mermaid": "^11.17.1"
   },
   "overrides": {
-    "lodash-es": "4.18.1"
+    "lodash-es": "4.18.1",
+    "mermaid": {
+      "es-toolkit": "^1.53.2"
+    }
   },
   "allowScripts": {
     "fsevents@2.3.3": true
