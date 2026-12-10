@@ -13,6 +13,13 @@ https://github.com/che-incubator/che-code/pull/880
 ---
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/878
+
+- code/extensions/markdown-language-features/package.json
+- code/extensions/mermaid-markdown-features/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/874
 
 - code/package.json

@@ -1,0 +1,7 @@
+{
+    "overrides": {
+        "mermaid": {
+            "es-toolkit": "^1.53.2"
+        }
+    }
+}
