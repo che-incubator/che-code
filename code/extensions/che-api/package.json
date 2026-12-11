@@ -61,7 +61,8 @@
       "form-data@2": "^2.5.6"
     },
     "@kubernetes/client-node": {
-      "form-data": "^4.0.6"
+      "form-data": "^4.0.6",
+      "jsonpath-plus": "^11.3.0"
     },
     "@types/node-fetch": {
       "form-data": "^4.0.6"
