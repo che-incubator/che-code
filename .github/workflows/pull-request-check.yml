@@ -58,50 +58,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch:
-         - name: amd64-build
-           runner: ubuntu-22.04
-           arch: amd64
-         - name: arm64-build
-           runner: ubuntu-22.04-arm
-           arch: arm64
-         - name: ppc64le-build
-           runner: ubuntu-22.04
-           arch: ppc64le
-        dist:
-         - libc-ubi8
-         - libc-ubi9
-         - musl
-        exclude:
-          # ppc64le has no musl flavor: there is no official Node.js Alpine
-          # image for ppc64le, so the musl build and assembly stage are skipped
-          # for that arch (the assembled ppc64le image ships the glibc
-          # ubi8/ubi9 variants only)
-          - arch:
-              name: ppc64le-build
-              runner: ubuntu-22.04
-              arch: ppc64le
-            dist: musl
-    runs-on: ${{ matrix.arch.runner }}
+        dist: ['libc-ubi8', 'libc-ubi9', 'musl']
+        runners: ['ubuntu-22.04', 'ubuntu-22.04-arm']
+    runs-on: ${{matrix.runners}}
     steps:
       - name: Set arch environment variable
-        run: echo "arch=${{ matrix.arch.arch }}" >> $GITHUB_ENV
+        run: |
+          if [[ ${{matrix.runners}} == 'ubuntu-22.04' ]]; then
+            echo arch="amd64" >> $GITHUB_ENV
+          else
+            echo arch="arm64" >> $GITHUB_ENV
+          fi
       - name: Checkout che-code source code
         uses: actions/checkout@v6
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@06116385d9baf250c9f4dcb4858b16962ea869c3 # v4
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-        with:
-          driver: docker-container
-          platforms: linux/amd64,linux/arm64,linux/ppc64le
       - name: Cleanup docker images
         run: docker system prune -af
       - name: Compile che-code
         run: |
           docker buildx build \
             --platform linux/${{env.arch}} \
-            --load \
             --progress=plain \
             -f build/dockerfiles/linux-${{matrix.dist}}.Dockerfile \
             -t linux-${{matrix.dist}}-${{env.arch}} .
@@ -121,27 +96,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: amd64-build
-            runner: ubuntu-22.04
-            arch: amd64
-          - name: arm64-build
-            runner: ubuntu-22.04-arm
-            arch: arm64
-          - name: ppc64le-build
-            runner: ubuntu-22.04
-            arch: ppc64le
-    runs-on: ${{ matrix.runner }}
+        runners: ['ubuntu-22.04', 'ubuntu-22.04-arm']
+    runs-on: ${{matrix.runners}}
     steps:
       - name: Set arch environment variable
-        run: echo "arch=${{ matrix.arch }}" >> $GITHUB_ENV
+        run: |
+          if [[ ${{matrix.runners}} == 'ubuntu-22.04' ]]; then
+            echo arch="amd64" >> $GITHUB_ENV
+          else
+            echo arch="arm64" >> $GITHUB_ENV
+          fi
       - name: Checkout che-code source code
         uses: actions/checkout@v6
       - name: Cleanup docker images
         run: docker system prune -af
-      - name: Set up QEMU
-        if: matrix.arch == 'ppc64le'
-        uses: docker/setup-qemu-action@v4
       - name: Download editor artifacts
         uses: actions/download-artifact@v7
         with:
@@ -154,24 +122,14 @@ jobs:
         run: |
           docker load -i linux-libc-ubi8-${{env.arch}}.tgz
           docker load -i linux-libc-ubi9-${{env.arch}}.tgz
-          if [[ "${{ env.arch }}" != "ppc64le" ]]; then
-            docker load -i linux-musl-${{env.arch}}.tgz
-          fi
+          docker load -i linux-musl-${{env.arch}}.tgz
       - name: Display docker images
         run: docker images
       - name: Update assembly.Dockerfile
         run: |
           sed  "s|FROM linux-libc-ubi8|FROM linux-libc-ubi8-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
           sed  "s|FROM linux-libc-ubi9|FROM linux-libc-ubi9-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
-          if [[ "${{ env.arch }}" = "ppc64le" ]]; then
-            # no musl flavor for ppc64le: drop the musl assembly stages entirely
-            sed  -e '/^FROM linux-musl as linux-musl-content$/d' \
-                 -e '/^COPY --from=linux-musl-content /d' \
-                 -e '/checode-linux-musl\/machine-exec$/d' \
-                 -i "build/dockerfiles/assembly.Dockerfile"
-          else
-            sed  "s|FROM linux-musl|FROM linux-musl-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
-          fi
+          sed  "s|FROM linux-musl|FROM linux-musl-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
       - name: Assemble che-code
         run: |
           docker buildx build \
@@ -209,7 +167,6 @@ jobs:
         run: |
           docker buildx build \
             --platform linux/amd64 \
-            --load \
             --progress=plain \
             -f build/dockerfiles/dev.Dockerfile \
             -t che-dev .
