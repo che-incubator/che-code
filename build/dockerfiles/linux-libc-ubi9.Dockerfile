@@ -106,18 +106,6 @@ RUN chmod +x \
 # Grab dependencies (and force to rebuild them)
 RUN rm -rf /checode-compilation/node_modules && npm install --force
 
-# tsgo has no native binary for ppc64le/s390x - replace it with a no-op
-# so type-check steps (noEmit only) are skipped gracefully during the gulp build.
-# Must run AFTER npm install so node_modules/.bin/tsgo exists.
-# hadolint ignore=SC3014
-RUN if [ "$(uname -m)" != "x86_64" ] && [ "$(uname -m)" != "aarch64" ]; then \
-      find . -path "*/node_modules/.bin/tsgo" | while read f; do \
-        echo '#!/bin/sh' > "$f"; \
-        echo 'exit 0' >> "$f"; \
-        chmod +x "$f"; \
-      done; \
-    fi
-
 # Compile
 RUN NODE_ARCH=$(echo "console.log(process.arch)" | node) \
     && NODE_VERSION=$(cat /checode-compilation/remote/.npmrc | grep target | cut -d '=' -f 2 | tr -d '"') \
