@@ -74,14 +74,6 @@ ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1 \
 # Initialize a git repository for code build tools
 RUN git init .
 
-# prepareBuiltInCopilotRipgrepShim has no unsupported-arch guard unlike other
-# copilot functions. Patch it to skip gracefully on ppc64le/s390x.
-# hadolint ignore=SC3014
-RUN if [ "$(uname -m)" != "x86_64" ] && [ "$(uname -m)" != "aarch64" ]; then \
-      sed -i 's/export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string, builtInCopilotExtensionDir: string, appNodeModulesDir: string): void {/export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string, builtInCopilotExtensionDir: string, appNodeModulesDir: string): void {\n\tif (!copilotPlatforms.includes(toCopilotPackagePlatformArch(platform, arch))) { return; }/' \
-        build/lib/copilot.ts; \
-    fi
-
 # change network timeout (slow using multi-arch build)
 RUN npm config set fetch-retry-mintimeout 100000 && npm config set fetch-retry-maxtimeout 600000
 

@@ -61,14 +61,6 @@ RUN git init .
 # change network timeout (slow using multi-arch build)
 RUN npm config set fetch-retry-mintimeout 100000 && npm config set fetch-retry-maxtimeout 600000
 
-# prepareBuiltInCopilotRipgrepShim has no unsupported-arch guard unlike other
-# copilot functions. Patch it to skip gracefully on ppc64le/s390x.
-# hadolint ignore=SC3014
-RUN if [ "${TARGETARCH}" != "amd64" ] && [ "${TARGETARCH}" != "arm64" ]; then \
-      sed -i 's/export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string, builtInCopilotExtensionDir: string, appNodeModulesDir: string): void {/export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string, builtInCopilotExtensionDir: string, appNodeModulesDir: string): void {\n\tif (!copilotPlatforms.includes(toCopilotPackagePlatformArch(platform, arch))) { return; }/' \
-        build/lib/copilot.ts; \
-    fi
-
 # The root .npmrc sets runtime=electron and disturl=electronjs.org for desktop builds.
 # On ppc64le/s390x we build the web server only — write global npmrc overrides so
 # node-gyp uses plain Node headers. Project .npmrc is left intact for build tools.
