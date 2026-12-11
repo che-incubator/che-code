@@ -27,6 +27,9 @@
         },
         "chrome-remote-interface": {
             "ws": "^7.5.14"
+        },
+        "@vscode/sqlite3": {
+            "tar": "^8.1.7"
         }
     }
 }
