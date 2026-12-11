@@ -12,6 +12,23 @@ https://github.com/che-incubator/che-code/pull/879
 ---
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/880
+
+- code/package.json
+- code/remote/package.json
+- code/extensions/copilot/package.json
+- code/extensions/copilot/chat-lib/package.json
+- code/extensions/notebook-renderers/package.json
+---
+
+#### @sbouchet
+https://github.com/che-incubator/che-code/pull/878
+
+- code/extensions/markdown-language-features/package.json
+- code/extensions/mermaid-markdown-features/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/874
 
 - code/package.json
@@ -844,3 +861,4 @@ https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
 ---
+
