@@ -83,25 +83,13 @@ RUN git init .
 # change network timeout (slow using multi-arch build)
 RUN npm config set fetch-retry-mintimeout 100000 && npm config set fetch-retry-maxtimeout 600000
 
-# @vscode/vsce-sign and @github/copilot have no binary for ppc64le/s390x.
-# Disable their postinstall scripts before npm install.
+# @vscode/vsce-sign, @github/copilot and @parcel/watcher have no prebuilt binaries
+# for ppc64le/s390x, and build_from_source in remote/.npmrc makes node-gyp download
+# headers from nodejs.org, which times out. Disable them before npm install.
+COPY build/scripts/helper/disable-unsupported-install-scripts.mjs /tmp/disable-unsupported-install-scripts.mjs
 # hadolint ignore=SC3014
 RUN if [ "$(uname -m)" != "x86_64" ] && [ "$(uname -m)" != "aarch64" ]; then \
-      sed -i '/@vscode\/vsce-sign/,/\}/s/"hasInstallScript": true/"hasInstallScript": false/' \
-        build/package-lock.json \
-        extensions/copilot/package-lock.json; \
-      sed -i 's/"postinstall": "tsx \.\/script\/postinstall\.ts"/"postinstall": "echo skipped"/' \
-        extensions/copilot/package.json; \
-    fi
-
-# On ppc64le/s390x, build_from_source in remote/.npmrc causes node-gyp to
-# download headers from nodejs.org which times out. Disable it and also
-# disable @parcel/watcher install script since no prebuilt exists for ppc64le.
-# hadolint ignore=SC3014
-RUN if [ "$(uname -m)" != "x86_64" ] && [ "$(uname -m)" != "aarch64" ]; then \
-      sed -i '/^build_from_source/d' remote/.npmrc; \
-      sed -i '0,/"hasInstallScript": true/s/"hasInstallScript": true/"hasInstallScript": false/' \
-        remote/package-lock.json; \
+      node /tmp/disable-unsupported-install-scripts.mjs /checode-compilation; \
     fi
 
 # node-gyp's make generator execs gyp entrypoints via shebang; UBI npm may
