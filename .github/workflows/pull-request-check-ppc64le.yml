@@ -106,6 +106,7 @@ jobs:
           docker buildx build \
             --platform linux/${{env.arch}} \
             --progress=plain \
+            -f build/dockerfiles/assembly.Dockerfile \
             -t che-code-${{env.arch}} .
       - name: Display docker images
         run: docker images
