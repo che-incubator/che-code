@@ -9,6 +9,15 @@ https://github.com/che-incubator/che-code/pull/882
 ---
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/879
+
+- code/package.json
+- code/remote/package.json
+- code/extensions/copilot/package.json
+- code/build/npm/gyp/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/880
 
 - code/package.json
