@@ -2,6 +2,12 @@
 
 The file to keep a list of changed files which will potentially help to resolve rebase conflicts.
 
+#### @RomanNikitenko
+https://github.com/che-incubator/che-code/pull/725/changes/a0e2f831f5a8d99403abc022f55c28ea90fac18a
+
+- code/build/lib/copilot.ts
+---
+
 #### @sbouchet
 https://github.com/che-incubator/che-code/pull/879
 
