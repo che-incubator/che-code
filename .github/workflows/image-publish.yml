@@ -37,6 +37,16 @@ jobs:
          - libc-ubi8
          - libc-ubi9
          - musl
+        exclude:
+          # ppc64le has no musl flavor: there is no official Node.js Alpine
+          # image for ppc64le, so the musl build and assembly stage are skipped
+          # for that arch (the assembled ppc64le image ships the glibc
+          # ubi8/ubi9 variants only)
+          - arch:
+              name: ppc64le-build
+              runner: ubuntu-22.04
+              arch: ppc64le
+            dist: musl
     runs-on: ${{ matrix.arch.runner }}
     steps:
       - name: Set arch environment variable
@@ -110,14 +120,24 @@ jobs:
         run: |
           docker load -i linux-libc-ubi8-${{env.arch}}.tgz
           docker load -i linux-libc-ubi9-${{env.arch}}.tgz
-          docker load -i linux-musl-${{env.arch}}.tgz
+          if [[ "${{ env.arch }}" != "ppc64le" ]]; then
+            docker load -i linux-musl-${{env.arch}}.tgz
+          fi
       - name: Display docker images
         run: docker images
       - name: Update assembly.Dockerfile
         run: |
           sed  "s|FROM linux-libc-ubi8|FROM linux-libc-ubi8-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
           sed  "s|FROM linux-libc-ubi9|FROM linux-libc-ubi9-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
-          sed  "s|FROM linux-musl|FROM linux-musl-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
+          if [[ "${{ env.arch }}" = "ppc64le" ]]; then
+            # no musl flavor for ppc64le: drop the musl assembly stages entirely
+            sed  -e '/^FROM linux-musl as linux-musl-content$/d' \
+                 -e '/^COPY --from=linux-musl-content /d' \
+                 -e '/checode-linux-musl\/machine-exec$/d' \
+                 -i "build/dockerfiles/assembly.Dockerfile"
+          else
+            sed  "s|FROM linux-musl|FROM linux-musl-${{env.arch}}|" -i "build/dockerfiles/assembly.Dockerfile"
+          fi
       - name: Login to Quay.io
         uses: docker/login-action@v4
         with:
