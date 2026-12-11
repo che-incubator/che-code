@@ -2,9 +2,9 @@
     "name": "che-code",
     "bin": "out/vs/server/main.js",
     "dependencies": {
-      "undici": "^7.30.0",
-      "ws": "^8.21.0",
-      "tar": "^7.5.22"
+      "undici": "^7.30.5",
+      "ws": "^8.23.1",
+      "tar": "^7.5.24"
     },
     "devDependencies": {
       "@vscode/l10n-dev": "0.0.18",

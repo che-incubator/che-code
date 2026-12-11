@@ -1,9 +1,11 @@
 {
     "dependencies": {
-        "undici": "^7.30.0"
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "markdown-it": "^14.3.3",
+        "undici": "^7.30.5"
     },
     "devDependencies": {
-        "tar": "^7.5.22",
+        "tar": "^7.5.24",
         "js-yaml": "^4.3.2"
     }
 }

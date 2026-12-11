@@ -69,6 +69,7 @@ describe('Test Resource Monitor Plugin', () => {
       [Symbol.iterator]: jest.fn(),
     },
     secrets: {
+      keys: jest.fn(),
       get: jest.fn(),
       delete: jest.fn(),
       store: jest.fn(),
@@ -130,6 +131,13 @@ const statusBarItem: vscode.StatusBarItem = {
 
   let coreApiMock;
   const mockListNamespacedPodMethod = jest.fn();
+
+  afterAll(() => {
+    // dispose what start() registered (e.g. the metrics polling timer),
+    // so no live timer keeps the jest worker from exiting; the mocked
+    // registerCommand pushes undefined entries, hence the filter
+    context.subscriptions.filter(Boolean).forEach(disposable => disposable.dispose());
+  });
 
   beforeEach(() => {
     container = new Container();
@@ -281,7 +289,6 @@ const statusBarItem: vscode.StatusBarItem = {
       });
       sendRawQueryMethod
         .mockReturnValueOnce(metricsServerResponse)
-        .mockReturnValueOnce({ statusCode: 200, data: JSON.stringify({ containers: [] }), error: '' } as K8SRawResponse)
         .mockReturnValue(metricsInfo);
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
@@ -311,7 +318,6 @@ const statusBarItem: vscode.StatusBarItem = {
       });
       sendRawQueryMethod
         .mockReturnValueOnce(metricsServerResponse)
-        .mockReturnValueOnce({ statusCode: 200, data: JSON.stringify({ containers: [] }), error: '' } as K8SRawResponse)
         .mockReturnValue(metricsInfo);
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
@@ -335,21 +341,20 @@ const statusBarItem: vscode.StatusBarItem = {
         statusCode: 200,
       };
       const podName = 'workspace';
-      (vscode as any).ThemeColor = jest.fn().mockImplementation((id) => ({ id }));
 
       mockListNamespacedPodMethod.mockResolvedValue({
         items: [JSON.parse(podJson)],
       });
       sendRawQueryMethod
         .mockReturnValueOnce(metricsServerResponse)
-        .mockReturnValueOnce({ statusCode: 200, data: JSON.stringify({ containers: [] }), error: '' } as K8SRawResponse)
         .mockReturnValue(metricsInfo);
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       await resMonitor.getMetrics();
 
-      // Check status bar
-      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 950/1000 MB 95% $(pulse) CPU: 100 m');
+      // Check status bar: totals across all containers, highlighted as warning
+      // because the maven container exceeds 90% of its memory limit
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 1.06/3.54 GB 29% $(pulse) CPU: 395 m');
       expect(statusBarItem.color).toEqual({ id: 'statusBarItem.warningForeground' });
       expect(statusBarItem.tooltip).toBe('maven container is using more than 90% of the available memory');
     });

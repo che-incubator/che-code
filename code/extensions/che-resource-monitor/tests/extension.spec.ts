@@ -55,6 +55,7 @@ const context: vscode.ExtensionContext = {
     [Symbol.iterator]: jest.fn(),
   },
   secrets: {
+    keys: jest.fn(),
     get: jest.fn(),
     delete: jest.fn(),
     store: jest.fn(),

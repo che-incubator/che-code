@@ -44,7 +44,7 @@
   },
   "overrides": {
     "ip-address": "^10.5.0",
-    "ws": "^8.21.0",
+    "ws": "^8.23.1",
     "@devfile/api": {
       "form-data@2": "^2.5.6"
     },

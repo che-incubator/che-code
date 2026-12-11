@@ -7080,7 +7080,7 @@
     "shiki": "~1.15.0",
     "sinon": "^21.0.0",
     "source-map-support": "^0.5.21",
-    "tar": "^7.5.22",
+    "tar": "^7.5.24",
     "ts-dedent": "^2.2.0",
     "tsx": "^4.22.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
@@ -7100,7 +7100,7 @@
     "@google/genai": "1.30.0",
     "@humanwhocodes/gitignore-to-minimatch": "1.0.2",
     "@microsoft/tiktokenizer": "^1.0.10",
-    "@modelcontextprotocol/sdk": "^1.25.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/api-logs": "^0.212.0",
     "@opentelemetry/exporter-logs-otlp-grpc": "^0.219.0",
@@ -7134,9 +7134,9 @@
     "isbinaryfile": "^5.0.4",
     "jsonc-parser": "^3.3.1",
     "lru-cache": "^11.1.0",
-    "markdown-it": "^14.2.0",
+    "markdown-it": "^14.3.3",
     "minimatch": "^10.2.1",
-    "undici": "^7.30.0",
+    "undici": "^7.30.5",
     "vscode-tas-client": "^0.3.3",
     "web-tree-sitter": "^0.23.0"
   },
@@ -7145,10 +7145,14 @@
     "yauzl": "^3.3.1",
     "zod": "3.25.76",
     "source-map-js": "^1.2.2",
+    "shell-quote": "^1.12.0",
     "@grpc/grpc-js": "^1.14.6",
     "express": {
-      "proxy-addr": "^2.0.8"
-    }
+      "proxy-addr": "^2.0.8",
+      "body-parser": "^2.4.0"
+    },
+    "parse5": "^8.1.1",
+    "ws": "^8.23.1"
   },
   "vscodeCommit": "94c8e2adc50e26ef70af85a0de3a9efed757acaa",
   "__metadata": {

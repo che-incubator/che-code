@@ -54,9 +54,9 @@
     "@eclipse-che/workspace-telemetry-client": {
       "axios": "^0.33.0"
     },
-    "follow-redirects": "^1.16.0",
+    "follow-redirects": "^1.16.3",
     "ip-address": "^10.5.0",
-    "ws": "^8.21.0",
+    "ws": "^8.23.1",
     "@devfile/api": {
       "form-data@2": "^2.5.6"
     },
@@ -69,36 +69,11 @@
     "axios": {
       "form-data": "^4.0.6"
     },
-    "brace-expansion@1": "^1.1.18",
+    "brace-expansion@1": "^1.1.22",
     "js-yaml@3": "^3.15.2"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/che-incubator/che-code.git"
-  },
-  "jest": {
-    "testEnvironment": "node",
-    "collectCoverage": true,
-    "collectCoverageFrom": [
-      "src/**/*.ts"
-    ],
-    "coverageDirectory": "./coverage",
-    "transform": {
-      "^.+\\.tsx?$": "ts-jest"
-    },
-    "modulePathIgnorePatterns": [
-      "<rootDir>/dist"
-    ],
-    "testRegex": "(/__tests__/.*|(\\.|/)(test|spec))\\.(jsx?|tsx?)$",
-    "moduleFileExtensions": [
-      "ts",
-      "tsx",
-      "js",
-      "jsx",
-      "json"
-    ],
-    "transformIgnorePatterns": [
-      "node_modules/(?!@kubernetes/client-node)"
-    ]
   }
 }

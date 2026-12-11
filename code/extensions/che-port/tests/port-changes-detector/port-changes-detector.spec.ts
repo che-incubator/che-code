@@ -37,6 +37,9 @@ describe('Test Port Changes', () => {
   let portChangesDetector: PortChangesDetector;
 
   beforeEach(() => {
+    // check() re-arms a real 3s setTimeout on every run; fake timers keep
+    // that polling chain from keeping the jest worker alive after the suite
+    jest.useFakeTimers();
     portChangesDetector = new PortChangesDetector(dummyInternalScanner);
   });
 

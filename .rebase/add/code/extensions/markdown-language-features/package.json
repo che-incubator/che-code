@@ -1,0 +1,11 @@
+{
+    "overrides": {
+        "@vscode/web-editors": {
+            "@vscode/hubrpc": "0.0.2-20"
+        },
+        "ws": "^8.23.1",
+        "mermaid": {
+            "es-toolkit": "^1.53.2"
+        }
+    }
+}
