@@ -8,7 +8,6 @@ const scriptDir = import.meta.dirname;
 
 const patches = [
 	'js-debug.patch',
-	'js-debug-companion.patch',
 	'js-profile-visualizer.patch',
 ];
 
