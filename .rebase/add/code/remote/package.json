@@ -14,6 +14,9 @@
         },
         "@vscode/sqlite3": {
             "tar": "^8.1.7"
+        },
+        "@kubernetes/client-node": {
+            "jsonpath-plus": "^11.3.0"
         }
     }
 }
