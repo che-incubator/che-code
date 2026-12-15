@@ -46,11 +46,24 @@ function restore(file: string): void {
 /**
  * Restores every file patched by a previous start, before any patcher runs.
  * A patcher disabled on this start does not read its files: without this, they would keep the previous values.
+ * Entries whose file and .orig no longer exist are dropped instead of failing the start;
+ * the rewrite also removes the duplicates readPatchable appends on every start.
  */
 export async function restorePatchables(): Promise<void> {
-  if (fs.existsSync(PATCHED_FILES)) {
-    new Set(fs.readFileSync(PATCHED_FILES, 'utf8').split('\n').filter(Boolean)).forEach(restore);
+  if (!fs.existsSync(PATCHED_FILES)) {
+    return;
   }
+  const listed = new Set(fs.readFileSync(PATCHED_FILES, 'utf8').split('\n').filter(Boolean));
+  const alive: string[] = [];
+  for (const file of listed) {
+    if (fs.existsSync(file) || fs.existsSync(`${file}.orig`)) {
+      restore(file);
+      alive.push(file);
+    } else {
+      console.warn(`  > WARNING: ${file} listed in ${PATCHED_FILES} does not exist anymore, dropping the entry`);
+    }
+  }
+  fs.writeFileSync(PATCHED_FILES, alive.join('\n') + (alive.length ? '\n' : ''));
 }
 
 /**
