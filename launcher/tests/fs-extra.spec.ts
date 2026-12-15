@@ -80,6 +80,20 @@ describe('Test reading patchable files:', () => {
     expect(nodeFs.readFileSync(file, 'utf8')).toBe(PRISTINE);
   });
 
+  test('should drop a gone entry of the list instead of failing the start', async () => {
+    const first = await newStart();
+    await patch(first, '{{URL}}', 'https://open-vsx.org');
+
+    // a torn write leaves a line pointing at nothing, and readPatchable appends a line per start
+    const second = await newStart();
+    nodeFs.writeFileSync('.patched-files', `${file}\n${file}\nout/vs/removed-from-a-new-assembly.js`);
+
+    await second.restorePatchables();
+
+    expect(nodeFs.readFileSync(file, 'utf8')).toBe(PRISTINE);
+    expect(nodeFs.readFileSync('.patched-files', 'utf8')).toBe(`${file}\n`);
+  });
+
   test('should ignore a copy left by an interrupted start', async () => {
     nodeFs.writeFileSync(`${file}.orig.tmp`, 'id=trunc');
     const module = await newStart();
