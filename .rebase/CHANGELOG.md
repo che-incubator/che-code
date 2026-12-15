@@ -5,6 +5,7 @@ The file to keep a list of changed files which will potentially help to resolve 
 #### @rgrunber
 https://github.com/che-incubator/che-code/pull/775
 
+- code/build/filters.ts
 - code/build/gulpfile.extensions.ts
 - code/build/npm/dirs.ts
 - code/package.json
