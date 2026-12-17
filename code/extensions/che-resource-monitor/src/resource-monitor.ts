@@ -43,6 +43,16 @@ export class ResourceMonitor {
   private containers: Container[] = [];
   private storageInfo?: StorageInfo;
 
+  // whether a storage update is currently in flight; statfs on an
+  // unresponsive mount may never settle, so a new update is not started
+  // while one is pending, and polling ticks do not stack storage reads
+  private storageUpdatePending = false;
+
+  // whether the last metrics poll succeeded; a storage read settling
+  // after a failed poll must not replace the waiting or error
+  // presentation with resource values
+  private metricsReady = false;
+
   private namespace!: string;
   private podName!: string;
   private projectsRoot!: string;
@@ -134,6 +144,7 @@ export class ResourceMonitor {
     const response = await this.k8sHelper.sendRawQuery(requestURL, { url: this.METRICS_SERVER_ENDPOINT });
 
     if (response.statusCode !== 200) {
+      this.metricsReady = false;
       // wait when workspace pod's metrics will be available
       if (response.statusCode === 404) {
         this.statusBarItem.text = this.MONITOR_WAIT_METRICS;
@@ -145,6 +156,8 @@ export class ResourceMonitor {
       return this.containers;
     }
 
+    this.metricsReady = true;
+
     this.statusBarItem.command = SHOW_RESOURCES_INFORMATION_COMMAND;
     const metrics: Metrics = JSON.parse(response.data);
     metrics.containers.forEach(element => {
@@ -154,19 +167,33 @@ export class ResourceMonitor {
     // the storage read must never block the status bar refresh (a statfs
     // on an unresponsive mount may never settle): the status bar is
     // updated right away from the latest CPU and memory values, and the
-    // disk segment refreshes when the read settles; the helper skips new
-    // reads while one is still pending, so ticks do not stack statfs calls
+    // disk segment refreshes when the read settles; updateStorageInfo
+    // skips new reads while one is still pending, so ticks do not stack
     void this.updateStorageInfo();
     this.updateStatusBar();
     return this.containers;
   }
 
   async updateStorageInfo(): Promise<void> {
-    // undefined just means the storage is not displayed
-    this.storageInfo = await this.storageHelper.getStorageInfo(this.projectsRoot);
-    // re-render so the disk segment reflects the fresh value without
-    // waiting for the next polling tick
-    this.updateStatusBar();
+    // do not start another update while one is pending; later polls retry
+    // once the guard is released
+    if (this.storageUpdatePending) {
+      return;
+    }
+    this.storageUpdatePending = true;
+    try {
+      // undefined just means the storage is not displayed
+      this.storageInfo = await this.storageHelper.getStorageInfo(this.projectsRoot);
+      // re-render so the disk segment reflects the fresh value without
+      // waiting for the next polling tick; when a later poll failed, keep
+      // its waiting or error presentation until metrics recover — the
+      // stored value is picked up by the next successful poll
+      if (this.metricsReady) {
+        this.updateStatusBar();
+      }
+    } finally {
+      this.storageUpdatePending = false;
+    }
   }
 
   setUsedResources(element: MetricContainer): void {
