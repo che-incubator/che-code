@@ -135,6 +135,11 @@ const statusBarItem: vscode.StatusBarItem = {
   let coreApiMock;
   const mockListNamespacedPodMethod = jest.fn();
 
+  // getMetrics() does not await the storage read (a slow read must not
+  // block the status bar refresh); let the pending read settle before
+  // asserting on the status bar text
+  const settleStorageRead = (): Promise<void> => new Promise(resolve => setImmediate(resolve));
+
   afterAll(() => {
     // dispose what start() registered (e.g. the metrics polling timer),
     // so no live timer keeps the jest worker from exiting; the mocked
@@ -243,6 +248,7 @@ const statusBarItem: vscode.StatusBarItem = {
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       const containers = await resMonitor.getMetrics();
+      await settleStorageRead();
       expect(containers.length).toBe(5);
       expect(containers[0]).toEqual({
         name: 'che-jwtproxy7yc7hvrc',
@@ -366,6 +372,7 @@ const statusBarItem: vscode.StatusBarItem = {
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       await resMonitor.getMetrics();
+      await settleStorageRead();
 
       // Check status bar: totals across all containers, highlighted as warning
       // because the maven container exceeds 90% of its memory limit
@@ -393,6 +400,7 @@ const statusBarItem: vscode.StatusBarItem = {
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       await resMonitor.getMetrics();
+      await settleStorageRead();
 
       resMonitor.showDetailedInfo();
 
@@ -443,8 +451,34 @@ const statusBarItem: vscode.StatusBarItem = {
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       await resMonitor.getMetrics();
+      await settleStorageRead();
 
       expect(statusBarItem.text).toBe('$(ellipsis) Mem: 1.06/3.54 GB 29% $(pulse) CPU: 395 m');
+    });
+
+    test('A storage read that never settles does not block the status bar refresh', async () => {
+      const podJson = await fs.readFile(path.join(__dirname, '_data', 'podInfo.json'), 'utf8');
+      const metricsJson = await fs.readFile(path.join(__dirname, '_data', 'podMetrics.json'), 'utf8');
+      const metricsInfo: K8SRawResponse = {
+        data: metricsJson,
+        error: '',
+        statusCode: 200,
+      };
+      const podName = 'workspace';
+
+      // e.g. statfs on an unresponsive mount: the read never settles
+      getStorageInfoMethod.mockReturnValue(new Promise(() => { /* never settles */ }));
+      mockListNamespacedPodMethod.mockResolvedValue({
+        items: [JSON.parse(podJson)],
+      });
+      sendRawQueryMethod.mockReturnValue(metricsInfo);
+      const resMonitor = container.get(ResourceMonitor);
+      await resMonitor.start(context, namespace, podName);
+      await resMonitor.getMetrics();
+
+      // the status bar still shows the CPU and memory values, without
+      // the disk segment, instead of being stuck on 'Waiting metrics...'
+      expect(statusBarItem.text).toBe('$(ellipsis) Mem: 0.26/3.54 GB 7% $(pulse) CPU: 395 m');
     });
 
     test('Status bar is marked as warning when projects storage is more than 90% full', async () => {
@@ -465,6 +499,7 @@ const statusBarItem: vscode.StatusBarItem = {
       const resMonitor = container.get(ResourceMonitor);
       await resMonitor.start(context, namespace, podName);
       await resMonitor.getMetrics();
+      await settleStorageRead();
 
       expect(statusBarItem.text).toBe('$(ellipsis) Mem: 0.26/3.54 GB 7% $(pulse) CPU: 395 m $(database) Disk: 95.00/100.00 GB 95%');
       expect(statusBarItem.color).toEqual({ id: 'statusBarItem.warningForeground' });

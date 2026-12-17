@@ -151,7 +151,12 @@ export class ResourceMonitor {
       this.setUsedResources(element);
     });
 
-    await this.updateStorageInfo();
+    // the storage read must never block the status bar refresh (a statfs
+    // on an unresponsive mount may never settle): the status bar is
+    // updated right away from the latest CPU and memory values, and the
+    // disk segment refreshes when the read settles; the helper skips new
+    // reads while one is still pending, so ticks do not stack statfs calls
+    void this.updateStorageInfo();
     this.updateStatusBar();
     return this.containers;
   }
@@ -159,6 +164,9 @@ export class ResourceMonitor {
   async updateStorageInfo(): Promise<void> {
     // undefined just means the storage is not displayed
     this.storageInfo = await this.storageHelper.getStorageInfo(this.projectsRoot);
+    // re-render so the disk segment reflects the fresh value without
+    // waiting for the next polling tick
+    this.updateStatusBar();
   }
 
   setUsedResources(element: MetricContainer): void {
@@ -200,7 +208,7 @@ export class ResourceMonitor {
     });
 
     // highlight the statusbar item if the projects storage is more than 90% full
-    if (this.storageInfo && !warning && this.storageInfo.used / this.storageInfo.total > 0.9) {
+    if (this.storageInfo && !warning && this.storageInfo.total > 0 && this.storageInfo.used / this.storageInfo.total > 0.9) {
       tooltip = `The '${this.projectsRoot}' storage is using more than 90% of the available disk space`;
       warning = true;
     }

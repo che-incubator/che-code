@@ -64,8 +64,14 @@ describe('Test Convertor Utility', () => {
     test('megabyte values without decimals', () => {
       expect(formatUsedOverTotal(150000000, 500000000)).toBe('150/500 MB 30%');
     });
-    test('zero total', () => {
-      expect(formatUsedOverTotal(0, 0)).toBe('0/0 MB 0%');
+    test('no limit keeps the used value', () => {
+      expect(formatUsedOverTotal(100000000, 0)).toBe('100 MB (no limit)');
+    });
+    test('no limit with gigabyte usage', () => {
+      expect(formatUsedOverTotal(1258290000, 0)).toBe('1.26 GB (no limit)');
+    });
+    test('zero used and zero total', () => {
+      expect(formatUsedOverTotal(0, 0)).toBe('0 MB (no limit)');
     });
   });
 });
