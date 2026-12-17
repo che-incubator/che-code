@@ -13,6 +13,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { AGENT_HOST_SCHEME } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
 import { IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
+import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
@@ -89,6 +90,7 @@ suite('Sessions Download Remote File action', () => {
 		const scheme = ResourceContextKey.Scheme.bindTo(context);
 		const fileSystem = ResourceContextKey.IsFileSystemResource.bindTo(context);
 		const desktop = DesktopLayoutContext.bindTo(context);
+		const downloadEnabled = context.createKey<boolean>('config.explorer.enableDownload', true);
 		const menuItems = [
 			{ id: Menus.SessionsEditorHeaderPrimary, name: 'header' },
 			{ id: Menus.SessionsEditorTitle, name: 'sessionsEditorTitle' },
@@ -98,14 +100,15 @@ suite('Sessions Download Remote File action', () => {
 			.filter(item => item.command.id === DownloadRemoteFileAction.ID)
 			.map(item => ({ item, menu: menu.name })));
 		const cases = [
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.vscodeRemote, sessions: true, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: false },
-			{ activeEditor: EmptyFileEditorInput.EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.file, sessions: true, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.untitled, sessions: true, fileSystem: false, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: false, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: false, desktop: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.vscodeRemote, sessions: true, fileSystem: true, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: false, enableDownload: true },
+			{ activeEditor: EmptyFileEditorInput.EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.file, sessions: true, fileSystem: true, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.untitled, sessions: true, fileSystem: false, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: false, fileSystem: true, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: false, desktop: true, enableDownload: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true, enableDownload: false },
 		];
 		assert.deepStrictEqual(cases.map(testCase => {
 			sessions.set(testCase.sessions);
@@ -113,6 +116,7 @@ suite('Sessions Download Remote File action', () => {
 			scheme.set(testCase.scheme);
 			fileSystem.set(testCase.fileSystem);
 			desktop.set(testCase.desktop);
+			downloadEnabled.set(testCase.enableDownload);
 			return menuItems.filter(({ item }) => item.when?.evaluate({
 				getValue: key => context.getContextKeyValue(key),
 			})).map(({ item, menu }) => ({ menu, group: item.group }));
@@ -120,6 +124,7 @@ suite('Sessions Download Remote File action', () => {
 			[{ menu: 'sessionsEditorTitle', group: '2_download' }],
 			[{ menu: 'sessionsEditorTitle', group: '2_download' }],
 			[{ menu: 'editorTitle', group: 'navigation' }],
+			[],
 			[],
 			[],
 			[],
@@ -146,7 +151,7 @@ suite('Sessions Download Remote File action', () => {
 		};
 	}
 
-	function createServices(editors: EditorInput[], activeEditor: EditorInput) {
+	function createServices(editors: EditorInput[], activeEditor: EditorInput, enableDownload = true) {
 		const instantiationService = store.add(new TestInstantiationService());
 		const group = new class extends mock<IEditorGroup>() {
 			override id = 1;
@@ -159,6 +164,7 @@ suite('Sessions Download Remote File action', () => {
 		instantiationService.stub(IEditorService, {});
 		instantiationService.stub(IEditorGroupsService, { activeGroup: group, getGroup: () => group });
 		instantiationService.stub(IListService, {});
+		instantiationService.stub(IConfigurationService, { getValue: <T>() => enableDownload as T });
 		instantiationService.stub(IInstantiationService, instantiationService);
 		return instantiationService;
 	}
@@ -182,6 +188,28 @@ suite('Sessions Download Remote File action', () => {
 		await new DownloadRemoteFileAction().run(instantiationService, remote.resource);
 
 		assert.deepStrictEqual(downloaded, [remote.resource, remoteWorkspace.resource, remote.resource, remoteWorkspace.resource]);
+	});
+
+	test('does not download when Explorer downloads are disabled', async () => {
+		const remote = store.add(new TestFileEditorInput(URI.from({ scheme: AGENT_HOST_SCHEME, authority: 'host', path: '/index.html' }), 'test'));
+		const instantiationService = createServices([remote], remote, false);
+		let resolveCalled = false;
+		let downloadCalled = false;
+		instantiationService.stub(IFileService, {
+			resolve: async resource => {
+				resolveCalled = true;
+				return createFileStat(resource);
+			},
+		});
+		instantiationService.stub(INotificationService, {});
+		instantiationService.stubInstance(FileDownload, {
+			download: async () => { downloadCalled = true; }
+		});
+
+		await new DownloadRemoteFileAction().run(instantiationService, { groupId: 1, editorIndex: 0 });
+
+		assert.strictEqual(resolveCalled, false);
+		assert.strictEqual(downloadCalled, false);
 	});
 
 	for (const failure of ['resolve', 'download']) {
