@@ -34,6 +34,7 @@ import { EmptyFileEditorInput } from '../../editor/browser/emptyFileEditorInput.
 import { SESSIONS_FILES_EMPTY_VIEW_ID, SessionsExplorerEmptyView, SessionsExplorerView } from './filesView.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { IsPhoneLayoutContext, IsQuickChatSessionContext, SessionHasWorkspaceContext, DesktopLayoutContext } from '../../../common/contextkeys.js';
+import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 
 export const SESSIONS_FILES_CONTAINER_ID = 'workbench.sessions.auxiliaryBar.filesContainer';
 
@@ -107,6 +108,7 @@ export class DownloadRemoteFileAction extends Action2 {
 	constructor() {
 		const precondition = ContextKeyExpr.and(
 			IsSessionsWindowContext,
+			ContextKeyExpr.equals('config.explorer.enableDownload', true),
 			ActiveEditorContext.notEqualsTo(EmptyFileEditorInput.EDITOR_ID),
 			ResourceContextKey.IsFileSystemResource,
 			ContextKeyExpr.or(
@@ -132,15 +134,31 @@ export class DownloadRemoteFileAction extends Action2 {
 	}
 
 	async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+		// Check whether Explorer download is enabled
+		const configurationService = accessor.get(IConfigurationService);
+		if (!configurationService.getValue<boolean>('explorer.enableDownload')) {
+			return;
+		}
 		const editorService = accessor.get(IEditorService);
 		const fileService = accessor.get(IFileService);
 		const notificationService = accessor.get(INotificationService);
 		const instantiationService = accessor.get(IInstantiationService);
-		const context = resolveCommandsContext(args, editorService, accessor.get(IEditorGroupsService), accessor.get(IListService));
+		const context = resolveCommandsContext(
+			args,
+			editorService,
+			accessor.get(IEditorGroupsService),
+			accessor.get(IListService)
+		);
+
 		const resources = context.groupedEditors
 			.flatMap(group => group.editors)
-			.map(editor => EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }))
-			.filter((resource): resource is URI => resource !== undefined && (resource.scheme === AGENT_HOST_SCHEME || resource.scheme === Schemas.vscodeRemote));
+			.map(editor => EditorResourceAccessor.getCanonicalUri(editor, {
+				supportSideBySide: SideBySideEditor.PRIMARY
+			}))
+			.filter((resource): resource is URI =>
+				resource !== undefined &&
+				(resource.scheme === AGENT_HOST_SCHEME || resource.scheme === Schemas.vscodeRemote)
+			);
 
 		try {
 			const sources = await Promise.all(resources.map(resource => fileService.resolve(resource)));
