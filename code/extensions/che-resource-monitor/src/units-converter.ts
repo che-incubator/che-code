@@ -72,3 +72,34 @@ export function convertToMilliCPU(unit: string | undefined): number {
     return parseInt(unit) * 1000;
   }
 }
+
+/**
+ * Formats a bytes amount as `value UNIT`, using GB (two decimals) for values
+ * above 1 GB and MB (rounded) otherwise.
+ */
+function formatBytes(bytes: number): string {
+  const useGigabytes = bytes > Units.G;
+  const unit = useGigabytes ? Units.G : Units.M;
+  const unitId = useGigabytes ? 'GB' : 'MB';
+  const value = useGigabytes ? (bytes / unit).toFixed(2) : String(Math.floor(bytes / unit));
+  return `${value} ${unitId}`;
+}
+
+/**
+ * Formats a `used/total` bytes ratio as `used/total UNIT pct%`, with the
+ * same GB (two decimals) / MB (rounded) convention as the memory display.
+ * When no limit is set (`total` is 0, e.g. a pod without memory limits),
+ * formats the used value on its own and marks the limit as not set.
+ */
+export function formatUsedOverTotal(used: number, total: number): string {
+  if (total <= 0) {
+    return `${formatBytes(used)} (no limit)`;
+  }
+  const useGigabytes = total > Units.G;
+  const unit = useGigabytes ? Units.G : Units.M;
+  const unitId = useGigabytes ? 'GB' : 'MB';
+  const usedValue = useGigabytes ? (used / unit).toFixed(2) : String(Math.floor(used / unit));
+  const totalValue = useGigabytes ? (total / unit).toFixed(2) : String(Math.floor(total / unit));
+  const percent = Math.floor((used / total) * 100);
+  return `${usedValue}/${totalValue} ${unitId} ${percent}%`;
+}

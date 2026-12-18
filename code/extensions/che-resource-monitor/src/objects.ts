@@ -31,3 +31,12 @@ export interface MetricContainer {
   name: string;
   usage: Resource;
 }
+
+export interface StorageInfo {
+  // total size in bytes
+  total: number;
+  // used size in bytes
+  used: number;
+  // available size in bytes
+  available: number;
+}

@@ -12,17 +12,21 @@
 
 import * as vscode from 'vscode';
 
-import { Container, MetricContainer, Metrics } from './objects';
-import { SHOW_RESOURCES_INFORMATION_COMMAND, SHOW_WARNING_MESSAGE_COMMAND, Units } from './constants';
-import { convertToBytes, convertToMilliCPU } from './units-converter';
+import { Container, MetricContainer, Metrics, StorageInfo } from './objects';
+import { DEFAULT_PROJECTS_ROOT, SHOW_RESOURCES_INFORMATION_COMMAND, SHOW_WARNING_MESSAGE_COMMAND, Units } from './constants';
+import { convertToBytes, convertToMilliCPU, formatUsedOverTotal } from './units-converter';
 import { inject, injectable } from 'inversify';
 
 import { K8sHelper } from './k8s-helper';
+import { StorageHelper } from './storage-helper';
 
 @injectable()
 export class ResourceMonitor {
   @inject(K8sHelper)
   private k8sHelper!: K8sHelper;
+
+  @inject(StorageHelper)
+  private storageHelper!: StorageHelper;
 
   private METRICS_SERVER_ENDPOINT = '/apis/metrics.k8s.io/v1beta1';
 
@@ -37,9 +41,21 @@ export class ResourceMonitor {
 
   private statusBarItem: vscode.StatusBarItem;
   private containers: Container[] = [];
-  
+  private storageInfo?: StorageInfo;
+
+  // whether a storage update is currently in flight; statfs on an
+  // unresponsive mount may never settle, so a new update is not started
+  // while one is pending, and polling ticks do not stack storage reads
+  private storageUpdatePending = false;
+
+  // whether the last metrics poll succeeded; a storage read settling
+  // after a failed poll must not replace the waiting or error
+  // presentation with resource values
+  private metricsReady = false;
+
   private namespace!: string;
   private podName!: string;
+  private projectsRoot!: string;
 
   constructor() {
     this.statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
@@ -53,6 +69,7 @@ export class ResourceMonitor {
 
     this.namespace = namespace;
     this.podName = podName;
+    this.projectsRoot = process.env.PROJECTS_ROOT || DEFAULT_PROJECTS_ROOT;
     
     if (!podName) {
       this.displayWithError(this.MISSING_POD_NAME, this.MISSING_POD_NAME_WARNING);
@@ -127,6 +144,7 @@ export class ResourceMonitor {
     const response = await this.k8sHelper.sendRawQuery(requestURL, { url: this.METRICS_SERVER_ENDPOINT });
 
     if (response.statusCode !== 200) {
+      this.metricsReady = false;
       // wait when workspace pod's metrics will be available
       if (response.statusCode === 404) {
         this.statusBarItem.text = this.MONITOR_WAIT_METRICS;
@@ -138,14 +156,44 @@ export class ResourceMonitor {
       return this.containers;
     }
 
+    this.metricsReady = true;
+
     this.statusBarItem.command = SHOW_RESOURCES_INFORMATION_COMMAND;
     const metrics: Metrics = JSON.parse(response.data);
     metrics.containers.forEach(element => {
       this.setUsedResources(element);
     });
 
+    // the storage read must never block the status bar refresh (a statfs
+    // on an unresponsive mount may never settle): the status bar is
+    // updated right away from the latest CPU and memory values, and the
+    // disk segment refreshes when the read settles; updateStorageInfo
+    // skips new reads while one is still pending, so ticks do not stack
+    void this.updateStorageInfo();
     this.updateStatusBar();
     return this.containers;
+  }
+
+  async updateStorageInfo(): Promise<void> {
+    // do not start another update while one is pending; later polls retry
+    // once the guard is released
+    if (this.storageUpdatePending) {
+      return;
+    }
+    this.storageUpdatePending = true;
+    try {
+      // undefined just means the storage is not displayed
+      this.storageInfo = await this.storageHelper.getStorageInfo(this.projectsRoot);
+      // re-render so the disk segment reflects the fresh value without
+      // waiting for the next polling tick; when a later poll failed, keep
+      // its waiting or error presentation until metrics recover — the
+      // stored value is picked up by the next successful poll
+      if (this.metricsReady) {
+        this.updateStatusBar();
+      }
+    } finally {
+      this.storageUpdatePending = false;
+    }
   }
 
   setUsedResources(element: MetricContainer): void {
@@ -186,7 +234,13 @@ export class ResourceMonitor {
       }
     });
 
-    this.statusBarItem.text = this.buildStatusBarMessage(memUsed, memTotal, cpuUsed);
+    // highlight the statusbar item if the projects storage is more than 90% full
+    if (this.storageInfo && !warning && this.storageInfo.total > 0 && this.storageInfo.used / this.storageInfo.total > 0.9) {
+      tooltip = `The '${this.projectsRoot}' storage is using more than 90% of the available disk space`;
+      warning = true;
+    }
+
+    this.statusBarItem.text = this.buildStatusBarMessage(memUsed, memTotal, cpuUsed, this.storageInfo);
     
     if (warning) {
       this.statusBarItem.color = new vscode.ThemeColor('statusBarItem.warningForeground');
@@ -199,23 +253,13 @@ export class ResourceMonitor {
     this.statusBarItem.tooltip = tooltip;
   }
 
-  buildStatusBarMessage(memoryUsed: number, memoryLimit: number, cpuUsaed: number | undefined): string {
-    const unitId = memoryLimit > Units.G ? 'GB' : 'MB';
-    const unit = memoryLimit > Units.G ? Units.G : Units.M;
-
-    let used: number | string;
-    let limited: number | string;
-    const memPct = Math.floor((memoryUsed / memoryLimit) * 100);
-    if (unit === Units.G) {
-      used = (memoryUsed / unit).toFixed(2);
-      limited = (memoryLimit / unit).toFixed(2);
-    } else {
-      used = Math.floor(memoryUsed / unit);
-      limited = Math.floor(memoryLimit / unit);
+  buildStatusBarMessage(memoryUsed: number, memoryLimit: number, cpuUsed: number | undefined, storageInfo?: StorageInfo): string {
+    let message = `$(ellipsis) Mem: ${formatUsedOverTotal(memoryUsed, memoryLimit)}`;
+    if (cpuUsed) {
+      message = `${message} $(pulse) CPU: ${cpuUsed} m`;
     }
-    let message = `$(ellipsis) Mem: ${used}/${limited} ${unitId} ${memPct}%`;
-    if (cpuUsaed) {
-      message = `${message} $(pulse) CPU: ${cpuUsaed} m`;
+    if (storageInfo) {
+      message = `${message} $(database) Disk: ${formatUsedOverTotal(storageInfo.used, storageInfo.total)}`;
     }
     return message;
   }
@@ -233,6 +277,16 @@ export class ResourceMonitor {
         detail: `Mem (MB): ${memUsed} (Used) / ${memLimited} (Limited) | CPU : ${cpuUsed}m (Used) / ${cpuLimited} (Limited)`,
       });
     });
+
+    if (this.storageInfo) {
+      const diskUsed = (this.storageInfo.used / Units.G).toFixed(1);
+      const diskAvailable = (this.storageInfo.available / Units.G).toFixed(1);
+      items.push(<vscode.QuickPickItem>{
+        label: this.projectsRoot,
+        detail: `Disk (GB): ${diskUsed} (Used) / ${diskAvailable} (Available)`,
+      });
+    }
+
     vscode.window.showQuickPick(items, {});
   }
 

@@ -10,7 +10,7 @@
 
 /* eslint-disable header/header */
 
-import { convertToBytes, convertToMilliCPU } from '../src/units-converter';
+import { convertToBytes, convertToMilliCPU, formatUsedOverTotal } from '../src/units-converter';
 
 describe('Test Convertor Utility', () => {
   describe('converToBytes', () => {
@@ -55,6 +55,23 @@ describe('Test Convertor Utility', () => {
     });
     test('1 to milli', () => {
       expect(convertToMilliCPU('1')).toBe(1000);
+    });
+  });
+  describe('formatUsedOverTotal', () => {
+    test('gigabyte values with two decimals', () => {
+      expect(formatUsedOverTotal(258942890, 3537090912)).toBe('0.26/3.54 GB 7%');
+    });
+    test('megabyte values without decimals', () => {
+      expect(formatUsedOverTotal(150000000, 500000000)).toBe('150/500 MB 30%');
+    });
+    test('no limit keeps the used value', () => {
+      expect(formatUsedOverTotal(100000000, 0)).toBe('100 MB (no limit)');
+    });
+    test('no limit with gigabyte usage', () => {
+      expect(formatUsedOverTotal(1258290000, 0)).toBe('1.26 GB (no limit)');
+    });
+    test('zero used and zero total', () => {
+      expect(formatUsedOverTotal(0, 0)).toBe('0 MB (no limit)');
     });
   });
 });

@@ -14,6 +14,10 @@ export const SHOW_RESOURCES_INFORMATION_COMMAND = 'resources-monitor-show-resour
 
 export const SHOW_WARNING_MESSAGE_COMMAND = 'resources-monitor-show-warning-message';
 
+// fallback path used when the PROJECTS_ROOT environment variable
+// (set by the Che workspace) is not defined
+export const DEFAULT_PROJECTS_ROOT = '/projects';
+
 export enum Units {
   None = 1,
   K = 1000,

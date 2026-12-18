@@ -13,6 +13,7 @@
 import { Container } from 'inversify';
 import { K8sHelper } from './k8s-helper';
 import { ResourceMonitor } from './resource-monitor';
+import { StorageHelper } from './storage-helper';
 
 export class InversifyBinding {
   private container!: Container;
@@ -23,6 +24,7 @@ export class InversifyBinding {
     this.container = new Container();
 
     this.container.bind(K8sHelper).toSelf().inSingletonScope();
+    this.container.bind(StorageHelper).toSelf().inSingletonScope();
     this.container.bind(ResourceMonitor).toSelf().inSingletonScope();
 
     return this.container;
