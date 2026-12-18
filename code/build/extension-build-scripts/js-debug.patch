@@ -1,0 +1,40 @@
+diff --git a/code/extensions/js-debug/.vscodeignore b/code/extensions/js-debug/.vscodeignore
+index 7b6eed0f..8bcc53b6 100644
+--- a/code/extensions/js-debug/.vscodeignore
++++ b/code/extensions/js-debug/.vscodeignore
+@@ -2,3 +2,5 @@
+ **/*.map
+ src/build/**
+ src/testRunner.js
++testWorkspace/
++src/
+diff --git a/code/extensions/js-debug/package.json b/code/extensions/js-debug/package.json
+index 4d062129..0c4d3e38 100644
+--- a/code/extensions/js-debug/package.json
++++ b/code/extensions/js-debug/package.json
+@@ -38,7 +38,6 @@
+     "prepare": "husky install",
+     "package": "gulp package",
+     "publish": "gulp publish",
+-    "postinstall": "playwright install chromium --with-deps --only-shell",
+     "precommit": "npm-run-all --parallel test:lint test:types",
+     "updatetypes": "cd src/typings && npx -y @vscode/dts dev && npx -y @vscode/dts master",
+     "updatenodeapi": "python src/build/getNodePdl.py && dprint fmt",
+@@ -144,7 +143,6 @@
+     "mocha-junit-reporter": "^2.2.1",
+     "mocha-multi-reporters": "^1.5.1",
+     "nyc": "^18.0.0",
+-    "playwright": "^1.55.1",
+     "sinon": "^17.0.1",
+     "stream-buffers": "^3.0.2",
+     "ts-node": "^10.9.2",
+@@ -162,7 +160,8 @@
+     "workspace"
+   ],
+   "overrides": {
+-    "serialize-javascript": ">=7.0.5"
++    "serialize-javascript": ">=7.0.5",
++    "es5-ext": "npm:@unes/es5-ext@0.10.64-1"
+   },
+   "allowScripts": {
+     "fsevents@2.3.2": true,

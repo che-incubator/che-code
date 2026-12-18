@@ -207,9 +207,17 @@ All tests must pass (or show only cosmetic warnings) before proceeding. If a tes
 
 **Commit (conditional, covers Steps 5-8):** "Fix and update rebase rules"
 
+### Step 9: Update extension versions from submodules
+
+There are 3 extensions mentioned in the `builtInExtensions` field of `git show upstream-code/<target-version>:product.json` that are no longer pre-built. We now build them ourselves. They are `ms-vscode.js-debug-companion` (at `code/extensions/js-debug-companion/`), `ms-vscode.js-debug` (at `code/extensions/js-debug`), `ms-vscode.vscode-js-profile-table` (at `code/extensions/js-profile-visualizer`). Ensure the corresponding submodules under `code/extensions/` are initialized by running `git submodule update --init --recursive`. Also run `git submodule foreach 'git reset --hard; git clean -fd'` in case the submodules were already initialized and have working tree changes. Each list element of `builtInExtensions` should mention the target `version` of the extension as well as the `repository`. Use `git ls-remote --tags <repository> | grep -F <version>` to derive the `commit` the submodule should point to. Enter each of these submodules under `extensions/` and call `git checkout <commit>`. After performing this for each extension (and exiting the submodules) if `git status` indicates no changes to the submodules, then the extensions were unchanged and no commit is necessary.
+
+If any submodule references were changed, we must perform the following validation. We carry a set of patch files ( `code/build/extension-build-scripts/<module>.patch`), to be applied to the extension submodules to help the build process. For validation, we can confirm they still apply successfully by runing `node build/apply-extension-patches.js` from the `code/` folder (patches have relative paths). The output should indicate that "Patch applied successfully" for each of the patches. If the output indicates any of the patches `FAILED` to apply, a simple attempt can be made to manually apply the failing patch change to the corresponding file of the submodule and then regenerate the patch segment. To undo the changes of the patching script, run `git submodule foreach 'git reset --hard; git clean -fd'`.
+
+**Commit (conditional):** "Update submodule extension versions"
+
 ## Phase 2 — Rebase
 
-### Step 9: Run the rebase
+### Step 10: Run the rebase
 
 **Pre-flight check:** Before running `rebase.sh`, verify the working tree is clean:
 
@@ -256,7 +264,7 @@ bash rebase.sh
 | `rebase successful after conflict solving` | All conflicts auto-resolved by `resolve_conflicts()`. Skip to Phase 3. |
 | Script aborts with an error | See Step 10. |
 
-### Step 10: Handle remaining conflicts (if any)
+### Step 11: Handle remaining conflicts (if any)
 
 If `rebase.sh` failed, try to fix automatically. If the fix succeeds, it becomes a commit. If not, document in `.rebase/<ver>/rebase-errors.md` and continue.
 
@@ -289,7 +297,7 @@ If the script exits silently (exit code 1, no error message), run with `bash -x 
 
 **Commit (conditional):** "Fix rebase errors" (with report sub-item if unfixed errors remain)
 
-### Step 11: Verify no remaining conflicts
+### Step 12: Verify no remaining conflicts
 
 ```bash
 git diff --name-only --diff-filter=U
@@ -301,7 +309,7 @@ Should return empty. If not, resolve manually and continue the merge:
 GIT_EDITOR=: git merge --continue
 ```
 
-### Step 12: Post-rebase verification (detect auto-resolution errors)
+### Step 13: Post-rebase verification (detect auto-resolution errors)
 
 Run immediately after conflicts are resolved. This detects files that `git subtree merge` silently auto-resolved incorrectly — files that:
 - Changed between `PREVIOUS_UPSTREAM_VERSION` and `CURRENT_UPSTREAM_VERSION`
@@ -395,7 +403,7 @@ This report serves as a self-contained audit trail — the reviewer can quickly 
 
 ## Phase 3 — Verify
 
-### Step 13: Build check
+### Step 14: Build check
 
 Verify that the correct Node.js version (from Step 9) is still active — `node --version` must match `code/.nvmrc`. Upstream's `preinstall.ts` enforces this and `npm install` will fail immediately otherwise.
 
@@ -426,32 +434,20 @@ If errors are found:
 
 **Commit (conditional):** "Fix compilation errors" (with report sub-item if unfixed errors remain)
 
-### Step 14: Run tests (optional but recommended)
+### Step 15: Run tests (optional but recommended)
 
 ```bash
 cd code
 npm run test-node
 ```
 
-### Step 15: Run rebase rule tests against the final state
+### Step 16: Run rebase rule tests against the final state
 
 ```bash
 bash .agents/skills/test-rebase-rules/run-all-tests.sh
 ```
 
 This verifies that the rules still produce the correct output against the now-current upstream. All tests should pass.
-
-### Step 16: Update artifacts lock
-
-After all conflicts are resolved, rules are applied, and the build is verified, regenerate `build/artifacts/artifacts.lock.yaml`. This file pins the download URLs and SHA256 checksums for built-in extensions and tools (ripgrep, js-debug, etc.) and must match what the new upstream ships.
-
-```bash
-./build/artifacts/generate.sh
-```
-
-This updates versions and checksums in `artifacts.lock.yaml` to reflect the new upstream release.
-
-**Commit:** "Update artifacts lock" — containing only `build/artifacts/artifacts.lock.yaml` (and any lock files that change as a side effect, like `code/test/mcp/package-lock.json`). Do not mix with other changes.
 
 ### Step 17: Update Dockerfile images to match Node.js version
 

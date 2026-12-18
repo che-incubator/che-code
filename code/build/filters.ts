@@ -30,6 +30,11 @@ export const all = Object.freeze<string[]>([
 	'!**/node_modules/**',
 	'!**/*.js.map',
 	'!**/*.tsbuildinfo',
+
+	'!extensions/js-debug/**',
+	'!extensions/js-debug-companion/**',
+	'!extensions/js-profile-visualizer/**',
+	'!extensions/devfile/**',
 ]);
 
 export const unicodeFilter = Object.freeze<string[]>([

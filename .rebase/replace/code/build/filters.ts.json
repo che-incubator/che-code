@@ -1,0 +1,6 @@
+[
+  {
+    "from": "\t'!**/*.tsbuildinfo',\n]);",
+    "by": "\t'!**/*.tsbuildinfo',\n\n\t'!extensions/js-debug/**',\n\t'!extensions/js-debug-companion/**',\n\t'!extensions/js-profile-visualizer/**',\n\t'!extensions/devfile/**',\n]);"
+  }
+]

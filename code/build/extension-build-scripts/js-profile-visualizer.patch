@@ -1,0 +1,16 @@
+diff --git a/code/extensions/js-profile-visualizer/package.json b/code/extensions/js-profile-visualizer/package.json
+index 7a7bf706eb3..edbc2a2ad76 100644
+--- a/code/extensions/js-profile-visualizer/package.json
++++ b/code/extensions/js-profile-visualizer/package.json
+@@ -36,7 +36,7 @@
+   },
+   "devDependencies": {
+     "@types/glob": "^8.1.0",
+-    "@types/node": "^20.9.0",
++    "@types/node": "^20.19.0",
+     "@types/vscode": "^1.84.1",
+     "@typescript-eslint/eslint-plugin": "^6.10.0",
+     "@typescript-eslint/parser": "^6.10.0",
+-- 
+2.55.0
+
