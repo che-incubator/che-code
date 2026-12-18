@@ -58,94 +58,94 @@ const MERGE_TIMEOUT_MS = 5000;
  */
 export class CheKeybindingsInitializer {
 
-    constructor(
-        private readonly initialKeybindings: string | null | undefined,
-        private readonly fileService: IFileService,
-        private readonly userDataProfileService: IUserDataProfileService,
-        private readonly logService: ILogService,
-    ) { }
+	constructor(
+		private readonly initialKeybindings: string | null | undefined,
+		private readonly fileService: IFileService,
+		private readonly userDataProfileService: IUserDataProfileService,
+		private readonly logService: ILogService,
+	) { }
 
-    /**
-     * Runs the merge. Never rejects. Startup stops waiting after
-     * MERGE_TIMEOUT_MS; the merge itself may still finish in the background.
-     */
-    async apply(): Promise<void> {
-        const completed = await raceTimeout(this.doApply().then(() => true), MERGE_TIMEOUT_MS);
-        if (!completed) {
-            this.logService.warn(`[CheKeybindingsInitializer] Merging keybindings takes longer than ${MERGE_TIMEOUT_MS} ms, continuing startup without waiting for it.`);
-        }
-    }
+	/**
+	 * Runs the merge. Never rejects. Startup stops waiting after
+	 * MERGE_TIMEOUT_MS; the merge itself may still finish in the background.
+	 */
+	async apply(): Promise<void> {
+		const completed = await raceTimeout(this.doApply().then(() => true), MERGE_TIMEOUT_MS);
+		if (!completed) {
+			this.logService.warn(`[CheKeybindingsInitializer] Merging keybindings takes longer than ${MERGE_TIMEOUT_MS} ms, continuing startup without waiting for it.`);
+		}
+	}
 
-    private async doApply(): Promise<void> {
-        try {
-            // Read and write the same resource: the profile active at startup.
-            const resource = this.userDataProfileService.currentProfile.keybindingsResource;
-            const update = await this.computeUpdate(resource);
-            if (update.kind === 'abort') {
-                if (update.details !== undefined) {
-                    this.logService.warn(`[CheKeybindingsInitializer] ${update.reason}`, update.details);
-                } else {
-                    this.logService.warn(`[CheKeybindingsInitializer] ${update.reason}`);
-                }
-                return;
-            }
-            if (update.invalidConfigmapIndices.length > 0) {
-                this.logService.warn(`[CheKeybindingsInitializer] Skipping invalid ConfigMap keybindings entries at indices: ${update.invalidConfigmapIndices.join(', ')}.`);
-            }
-            if (update.kind === 'write') {
-                this.logService.info(`[CheKeybindingsInitializer] Merging keybindings: ${update.userCount} user + ${update.adminCount} admin (ConfigMap).`);
-                await this.fileService.writeFile(resource, VSBuffer.fromString(update.content));
-            }
-        } catch (e) {
-            this.logService.warn('[CheKeybindingsInitializer] Unexpected error while merging keybindings.', e);
-        }
-    }
+	private async doApply(): Promise<void> {
+		try {
+			// Read and write the same resource: the profile active at startup.
+			const resource = this.userDataProfileService.currentProfile.keybindingsResource;
+			const update = await this.computeUpdate(resource);
+			if (update.kind === 'abort') {
+				if (update.details !== undefined) {
+					this.logService.warn(`[CheKeybindingsInitializer] ${update.reason}`, update.details);
+				} else {
+					this.logService.warn(`[CheKeybindingsInitializer] ${update.reason}`);
+				}
+				return;
+			}
+			if (update.invalidConfigmapIndices.length > 0) {
+				this.logService.warn(`[CheKeybindingsInitializer] Skipping invalid ConfigMap keybindings entries at indices: ${update.invalidConfigmapIndices.join(', ')}.`);
+			}
+			if (update.kind === 'write') {
+				this.logService.info(`[CheKeybindingsInitializer] Merging keybindings: ${update.userCount} user + ${update.adminCount} admin (ConfigMap).`);
+				await this.fileService.writeFile(resource, VSBuffer.fromString(update.content));
+			}
+		} catch (e) {
+			this.logService.warn('[CheKeybindingsInitializer] Unexpected error while merging keybindings.', e);
+		}
+	}
 
-    private async computeUpdate(resource: URI): Promise<KeybindingsUpdate> {
-        let existing: string | undefined;
-        try {
-            existing = (await this.fileService.readFile(resource)).value.toString();
-        } catch (e) {
-            // Only a missing file means "no user keybindings yet"; any other failure
-            // (including the ones FileService.exists() would swallow) must not be
-            // mistaken for an empty file, or the write would drop the user's entries.
-            // Same pattern as upstream KeybindingsResource.getKeybindingsContent().
-            if (!(e instanceof FileOperationError && e.fileOperationResult === FileOperationResult.FILE_NOT_FOUND)) {
-                return { kind: 'abort', reason: 'Failed to read existing keybindings. Aborting to prevent data loss.', details: e };
-            }
-        }
-        // An absent ConfigMap (undefined) means an empty admin list: previously
-        // injected entries are still stripped, so removing keybindings.json from
-        // the ConfigMap removes them from user profiles on the next start. An
-        // unreadable ConfigMap file (null) aborts the merge without writing.
-        return computeKeybindingsUpdate(existing, this.initialKeybindings);
-    }
+	private async computeUpdate(resource: URI): Promise<KeybindingsUpdate> {
+		let existing: string | undefined;
+		try {
+			existing = (await this.fileService.readFile(resource)).value.toString();
+		} catch (e) {
+			// Only a missing file means "no user keybindings yet"; any other failure
+			// (including the ones FileService.exists() would swallow) must not be
+			// mistaken for an empty file, or the write would drop the user's entries.
+			// Same pattern as upstream KeybindingsResource.getKeybindingsContent().
+			if (!(e instanceof FileOperationError && e.fileOperationResult === FileOperationResult.FILE_NOT_FOUND)) {
+				return { kind: 'abort', reason: 'Failed to read existing keybindings. Aborting to prevent data loss.', details: e };
+			}
+		}
+		// An absent ConfigMap (undefined) means an empty admin list: previously
+		// injected entries are still stripped, so removing keybindings.json from
+		// the ConfigMap removes them from user profiles on the next start. An
+		// unreadable ConfigMap file (null) aborts the merge without writing.
+		return computeKeybindingsUpdate(existing, this.initialKeybindings);
+	}
 }
 
 // Get policy service from remote agent if available, otherwise use NullPolicyService
 export function getPolicyService(remoteAgentService: IRemoteAgentService, logService: ILogService, remoteAuthority?: string): IPolicyService {
 
-    let policyService: IPolicyService;
-    if (remoteAuthority) {
-        try {
-            const connection = remoteAgentService.getConnection();
-            if (connection) {
-                const policyChannel = connection.getChannel('policy');
-                // PolicyChannelClient needs initial policiesData - start with empty object, policies will be loaded when definitions are registered
-                policyService = new PolicyChannelClient({}, policyChannel);
-                logService.info('Policy channel client was created successfully');
-            } else {
-                logService.warn('Failed to get remote aget connection, using NullPolicyService');
-                policyService = new NullPolicyService();
-            }
-        } catch (error) {
-            console.log('/// web main /// connection - ERROR ');
-            logService.warn('Failed to create policy channel client, using NullPolicyService', error);
-            policyService = new NullPolicyService();
-        }
-    } else {
-        logService.warn('Failed to create policy channel client(no remote authority), using NullPolicyService');
-        policyService = new NullPolicyService();
-    }
-    return policyService;
+	let policyService: IPolicyService;
+	if (remoteAuthority) {
+		try {
+			const connection = remoteAgentService.getConnection();
+			if (connection) {
+				const policyChannel = connection.getChannel('policy');
+				// PolicyChannelClient needs initial policiesData - start with empty object, policies will be loaded when definitions are registered
+				policyService = new PolicyChannelClient({}, policyChannel);
+				logService.info('Policy channel client was created successfully');
+			} else {
+				logService.warn('Failed to get remote aget connection, using NullPolicyService');
+				policyService = new NullPolicyService();
+			}
+		} catch (error) {
+			console.log('/// web main /// connection - ERROR ');
+			logService.warn('Failed to create policy channel client, using NullPolicyService', error);
+			policyService = new NullPolicyService();
+		}
+	} else {
+		logService.warn('Failed to create policy channel client(no remote authority), using NullPolicyService');
+		policyService = new NullPolicyService();
+	}
+	return policyService;
 }
