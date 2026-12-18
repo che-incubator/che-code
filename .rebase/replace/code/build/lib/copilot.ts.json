@@ -1,0 +1,6 @@
+[
+  {
+    "from": "const tgrepPlatformArch = toCopilotTgrepPlatformArch(platform, arch);\n\n\tconst extensionNodeModules = path.join(builtInCopilotExtensionDir, 'node_modules');",
+    "by": "const tgrepPlatformArch = toCopilotTgrepPlatformArch(platform, arch);\n\n\t// che-code: skip targets that have no @github/copilot platform package\n\t// (e.g. linux-ppc64/s390x — see `copilotPlatforms`); the built-in copilot\n\t// extension is not packaged for them either, so there is no SDK directory\n\t// and no native shim to prepare. Supported platforms never reach this\n\t// branch. Mirrors the guard in materializeBuiltInCopilotSdkPlatformFiles.\n\tif (!copilotPlatforms.includes(copilotPackagePlatformArch)) {\n\t\treturn;\n\t}\n\n\tconst extensionNodeModules = path.join(builtInCopilotExtensionDir, 'node_modules');"
+  }
+]
