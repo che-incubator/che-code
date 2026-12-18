@@ -18,6 +18,20 @@ https://github.com/che-incubator/che-code/pull/879
 ---
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/884
+
+- code/package.json
+- code/remote/package.json
+- code/extensions/copilot/package.json
+- code/build/lib/util.ts
+- code/build/lib/npmPackage.ts
+- code/build/lib/test/npmPackage.test.ts
+- code/build/lib/test/osProxyResolver.test.ts
+- code/build/lib/test/copilot.test.ts
+- code/extensions/copilot/script/build/downloadBinary.ts
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/880
 
 - code/package.json

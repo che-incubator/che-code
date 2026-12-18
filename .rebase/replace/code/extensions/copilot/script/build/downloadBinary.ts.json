@@ -1,0 +1,10 @@
+[
+    {
+        "from": "import * as path from 'path';\nimport * as tar from 'tar';",
+        "by": "import * as path from 'path';\nimport * as stream from 'stream';\nimport * as tar from 'tar';"
+    },
+    {
+        "from": "export function untar(filePath: string, destination: string, strip?: number): Promise<void> {\n\treturn new Promise((resolve, reject) => {\n\t\tconst readStream = fs.createReadStream(filePath);\n\t\tconst writeStream = zlib.createGunzip();\n\t\tconst extractStream = tar.extract({\n\t\t\tcwd: destination,\n\t\t\tstrip,\n\t\t\tstrict: true,\n\t\t\tonentry: (entry: any) => {\n\t\t\t\tconsole.log(`Extracting ${entry.path}`);\n\t\t\t}\n\t\t});\n\n\t\treadStream.on('error', reject);\n\t\twriteStream.on('error', reject);\n\t\textractStream.on('error', reject);\n\n\t\textractStream.on('end', () => {\n\t\t\tresolve();\n\t\t});\n\n\t\treadStream.pipe(writeStream).pipe(extractStream);\n\t});\n}",
+        "by": "export async function untar(filePath: string, destination: string, strip?: number): Promise<void> {\n\tawait tar.extract({\n\t\t// `pipeline` destroys the gunzip stream with an error of the read stream, so `extract` rejects with it.\n\t\tinput: stream.pipeline(fs.createReadStream(filePath), zlib.createGunzip(), () => { }),\n\t\tcwd: destination,\n\t\tstrip,\n\t\tstrict: true,\n\t\tonEntry: entry => {\n\t\t\tconsole.log(`Extracting ${entry.path}`);\n\t\t}\n\t});\n}"
+    }
+]
