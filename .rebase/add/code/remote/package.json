@@ -12,6 +12,9 @@
         "@github/copilot-sdk": {
             "zod": "^4.6.7"
         },
+        "@vscode/sqlite3": {
+            "tar": "^8.1.7"
+        },
         "@kubernetes/client-node": {
             "jsonpath-plus": "^11.3.0"
         }

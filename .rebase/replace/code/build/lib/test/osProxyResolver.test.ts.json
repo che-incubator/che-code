@@ -1,0 +1,10 @@
+[
+    {
+        "from": "import { create } from 'tar';",
+        "by": "import { createSync } from 'tar';"
+    },
+    {
+        "from": "create({ file: tarball, cwd: tempDir, gzip: true, sync: true }, ['package']);",
+        "by": "createSync({ file: tarball, cwd: tempDir, gzip: true }, ['package']);"
+    }
+]

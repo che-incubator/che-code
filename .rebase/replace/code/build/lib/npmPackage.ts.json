@@ -1,0 +1,14 @@
+[
+    {
+        "from": "import { extract } from 'tar';",
+        "by": "import { extractSync } from 'tar';"
+    },
+    {
+        "from": "extract({ file: tarballPath, cwd: packageDir, strip: 1, sync: true });",
+        "by": "extractSync({ file: tarballPath, cwd: packageDir, strip: 1 });"
+    },
+    {
+        "from": "extract({ file: tarballPath, cwd: targetDir, strip: 1, sync: true });",
+        "by": "extractSync({ file: tarballPath, cwd: targetDir, strip: 1 });"
+    }
+]
