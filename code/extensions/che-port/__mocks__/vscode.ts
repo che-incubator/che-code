@@ -15,55 +15,55 @@
  */
 const vscode: any = {};
 export class EventEmitter {
-  constructor() { }
-  fire() { }
+	constructor() { }
+	fire() { }
 }
 
 export enum TreeItemCollapsibleState {
-  None,
-  Collapsed,
-  Expanded,
+	None,
+	Collapsed,
+	Expanded,
 }
 
 export class Uri {
-  constructor(
-    readonly scheme: string,
-    readonly authority: string,
-    readonly path: string,
-    readonly query: string,
-    readonly fragment: string,
-  ) { }
+	constructor(
+		readonly scheme: string,
+		readonly authority: string,
+		readonly path: string,
+		readonly query: string,
+		readonly fragment: string,
+	) { }
 
-  static parse(value: string): Uri {
-    const match = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?/.exec(value);
-    if (match) {
-      return new Uri(match[1].toLowerCase(), match[2], match[3], match[4] ?? '', match[5] ?? '');
-    }
-    // plain filesystem path, e.g. icon paths resolved from __dirname
-    return new Uri('file', '', value, '', '');
-  }
+	static parse(value: string): Uri {
+		const match = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(?:\?([^#]*))?(?:#(.*))?/.exec(value);
+		if (match) {
+			return new Uri(match[1].toLowerCase(), match[2], match[3], match[4] ?? '', match[5] ?? '');
+		}
+		// plain filesystem path, e.g. icon paths resolved from __dirname
+		return new Uri('file', '', value, '', '');
+	}
 
-  static file(path: string): Uri {
-    return new Uri('file', '', path, '', '');
-  }
+	static file(path: string): Uri {
+		return new Uri('file', '', path, '', '');
+	}
 
-  toString(): string {
-    return `${this.scheme}://${this.authority}${this.path}`;
-  }
+	toString(): string {
+		return `${this.scheme}://${this.authority}${this.path}`;
+	}
 }
 
 vscode.extensions = {};
 const extensionsExports = {};
 
 vscode.extensions.setExtensionExport = (name: string, value: any): void => {
-  (extensionsExports as any)[name] = value;
+	(extensionsExports as any)[name] = value;
 };
 
 vscode.extensions.getExtension = (name: string): any => {
-  return {
-    activate: jest.fn(),
-    exports: (extensionsExports as any)[name],
-  };
+	return {
+		activate: jest.fn(),
+		exports: (extensionsExports as any)[name],
+	};
 };
 
 
@@ -71,10 +71,10 @@ vscode.EventEmitter = EventEmitter;
 vscode.TreeItemCollapsibleState = TreeItemCollapsibleState;
 vscode.Uri = Uri;
 vscode.commands = {
-  executeCommand: jest.fn(),
-  registerCommand: jest.fn(),
+	executeCommand: jest.fn(),
+	registerCommand: jest.fn(),
 };
 vscode.window = {
-  createTreeView: jest.fn(),
+	createTreeView: jest.fn(),
 };
 module.exports = vscode;

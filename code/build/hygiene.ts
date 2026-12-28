@@ -164,7 +164,13 @@ export function hygiene(some: NodeJS.ReadWriteStream | string[] | undefined, run
 
 	const copyrights = es.through(function (file: VinylFileWithLines) {
 		// CHECODE: skip che relative copyright files
-		if (/^.*\/vs\/server\/che.*/.test(file.relative)) {
+		if (
+			/^.*\/vs\/server\/che.*/.test(file.relative) ||
+			/^extensions\/che-[^/]+\//.test(file.relative) ||
+			/^extensions\/github-authentication\/src\/device-flow\.ts$/.test(file.relative) ||
+			/^src\/vs\/.*\/che\//.test(file.relative) ||
+			/^build\/next\/che\//.test(file.relative)
+		) {
 			this.emit('data', file);
 			return;
 		}

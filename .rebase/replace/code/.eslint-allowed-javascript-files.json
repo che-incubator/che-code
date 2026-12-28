@@ -1,0 +1,6 @@
+[
+  {
+    "from": "eslint.config.js\nextensions/copilot/.mocha-multi-reporters.js",
+    "by": "eslint.config.js\n# CHECODE: jest configs of the che extensions (added to run extension tests in CI)\nextensions/che-api/jest.config.js\nextensions/che-github-authentication/jest.config.js\nextensions/che-port/jest.config.js\nextensions/che-remote/jest.config.js\nextensions/che-resource-monitor/jest.config.js\nextensions/copilot/.mocha-multi-reporters.js"
+  }
+]

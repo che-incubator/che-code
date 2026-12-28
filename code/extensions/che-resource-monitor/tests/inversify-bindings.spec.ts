@@ -12,11 +12,11 @@
 
 // Mock @kubernetes/client-node to avoid ESM issues in Jest
 jest.mock('@kubernetes/client-node', () => ({
-  KubeConfig: jest.fn(),
-  CoreV1Api: jest.fn(),
-  AppsV1Api: jest.fn(),
-  RbacAuthorizationV1Api: jest.fn(),
-  CustomObjectsApi: jest.fn(),
+	KubeConfig: jest.fn(),
+	CoreV1Api: jest.fn(),
+	AppsV1Api: jest.fn(),
+	RbacAuthorizationV1Api: jest.fn(),
+	CustomObjectsApi: jest.fn(),
 }));
 
 import 'reflect-metadata';
@@ -30,31 +30,31 @@ import { ResourceMonitor } from '../src/resource-monitor';
 
 const createStatusBar = jest.fn();
 const statusBarItem: vscode.StatusBarItem = {
-  id: '',
-  name: '',
-  backgroundColor: undefined,
-  accessibilityInformation: undefined,
-  alignment: 1,
-  color: '',
-  text: '',
-  tooltip: '',
-  command: '',
-  priority: 0,
-  dispose: jest.fn(),
-  hide: jest.fn(),
-  show: jest.fn(),
+	id: '',
+	name: '',
+	backgroundColor: undefined,
+	accessibilityInformation: undefined,
+	alignment: 1,
+	color: '',
+	text: '',
+	tooltip: '',
+	command: '',
+	priority: 0,
+	dispose: jest.fn(),
+	hide: jest.fn(),
+	show: jest.fn(),
 };
 
 describe('Test InversifyBinding', () => {
-  test('bindings', async () => {
-    vscode.window.createStatusBarItem = createStatusBar;
-    createStatusBar.mockReturnValue(statusBarItem);
-    const inversifyBinding = new InversifyBinding();
-    const container: Container = await inversifyBinding.initBindings();
+	test('bindings', async () => {
+		vscode.window.createStatusBarItem = createStatusBar;
+		createStatusBar.mockReturnValue(statusBarItem);
+		const inversifyBinding = new InversifyBinding();
+		const container: Container = await inversifyBinding.initBindings();
 
-    expect(inversifyBinding).toBeDefined();
+		expect(inversifyBinding).toBeDefined();
 
-    expect(container.get(ResourceMonitor)).toBeDefined();
-    expect(container.get(K8sHelper)).toBeDefined();
-  });
+		expect(container.get(ResourceMonitor)).toBeDefined();
+		expect(container.get(K8sHelper)).toBeDefined();
+	});
 });

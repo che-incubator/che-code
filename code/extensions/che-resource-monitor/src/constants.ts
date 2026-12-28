@@ -15,11 +15,11 @@ export const SHOW_RESOURCES_INFORMATION_COMMAND = 'resources-monitor-show-resour
 export const SHOW_WARNING_MESSAGE_COMMAND = 'resources-monitor-show-warning-message';
 
 export enum Units {
-  None = 1,
-  K = 1000,
-  M = 1000 * 1000,
-  G = 1000 * 1000 * 1000,
-  KI = 1024,
-  MI = 1024 * 1024,
-  GI = 1024 * 1024 * 1024,
+	None = 1,
+	K = 1000,
+	M = 1000 * 1000,
+	G = 1000 * 1000 * 1000,
+	KI = 1024,
+	MI = 1024 * 1024,
+	GI = 1024 * 1024 * 1024,
 }

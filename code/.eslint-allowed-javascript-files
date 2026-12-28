@@ -24,6 +24,12 @@ build/next/devTunnelsShims/process.js
 build/next/devTunnelsShims/utf8Validate.cjs
 build/next/devTunnelsShims/vscodeJsonrpc.cjs
 eslint.config.js
+# CHECODE: jest configs of the che extensions (added to run extension tests in CI)
+extensions/che-api/jest.config.js
+extensions/che-github-authentication/jest.config.js
+extensions/che-port/jest.config.js
+extensions/che-remote/jest.config.js
+extensions/che-resource-monitor/jest.config.js
 extensions/copilot/.mocha-multi-reporters.js
 extensions/copilot/.mocharc.js
 extensions/copilot/.vscode-test.mjs

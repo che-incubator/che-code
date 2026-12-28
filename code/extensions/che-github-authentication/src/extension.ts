@@ -21,39 +21,39 @@ import { K8sHelper } from './k8s-helper';
 import { Logger } from './logger';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-    const extensionApi = vscode.extensions.getExtension('eclipse-che.api');
-    if (!extensionApi) {
-        throw new Error("Extension 'eclipse-che.api' is not installed");
-    }
-    await extensionApi.activate();
-    const cheApi: any = extensionApi?.exports;
-    const container = new Container();
+	const extensionApi = vscode.extensions.getExtension('eclipse-che.api');
+	if (!extensionApi) {
+		throw new Error("Extension 'eclipse-che.api' is not installed");
+	}
+	await extensionApi.activate();
+	const cheApi: any = extensionApi?.exports;
+	const container = new Container();
 
-    const extensionContext = new ExtensionContext(context);
-    container.bind(ExtensionContext).toConstantValue(extensionContext);
+	const extensionContext = new ExtensionContext(context);
+	container.bind(ExtensionContext).toConstantValue(extensionContext);
 
-    container.bind(Symbol.for('DevfileServiceInstance')).toConstantValue(cheApi.getDevfileService());
-    container.bind(K8sHelper).toSelf().inSingletonScope();
+	container.bind(Symbol.for('DevfileServiceInstance')).toConstantValue(cheApi.getDevfileService());
+	container.bind(K8sHelper).toSelf().inSingletonScope();
 
-    const githubService = cheApi.getGithubService();
-    container.bind(Symbol.for('GithubServiceInstance')).toConstantValue(githubService);
+	const githubService = cheApi.getGithubService();
+	container.bind(Symbol.for('GithubServiceInstance')).toConstantValue(githubService);
 
-    container.bind(ErrorHandler).toSelf().inSingletonScope();
-    container.bind(Logger).toSelf().inSingletonScope();
+	container.bind(ErrorHandler).toSelf().inSingletonScope();
+	container.bind(Logger).toSelf().inSingletonScope();
 
-    container.bind(GitHubAuthProvider).toSelf().inSingletonScope();
-    container.bind(DeviceAuthentication).toSelf().inSingletonScope();
+	container.bind(GitHubAuthProvider).toSelf().inSingletonScope();
+	container.bind(DeviceAuthentication).toSelf().inSingletonScope();
 
-    const authenticationProvider = container.get(GitHubAuthProvider);
-    const deviceAuthentication = container.get(DeviceAuthentication);
-    authenticationProvider.setDeviceAuthentication(deviceAuthentication);
+	const authenticationProvider = container.get(GitHubAuthProvider);
+	const deviceAuthentication = container.get(DeviceAuthentication);
+	authenticationProvider.setDeviceAuthentication(deviceAuthentication);
 
-    vscode.authentication.registerAuthenticationProvider('github', 'GitHub', authenticationProvider, {
-        supportedAuthorizationServers: [GITHUB_AUTHORIZATION_SERVER],
-    });
-    vscode.authentication.registerAuthenticationProvider('github-enterprise', 'GitHub Enterprise', new GitHubEnterpriseAuthProvider());
+	vscode.authentication.registerAuthenticationProvider('github', 'GitHub', authenticationProvider, {
+		supportedAuthorizationServers: [GITHUB_AUTHORIZATION_SERVER],
+	});
+	vscode.authentication.registerAuthenticationProvider('github-enterprise', 'GitHub Enterprise', new GitHubEnterpriseAuthProvider());
 
-    await authenticationProvider.hydrateFromK8sToken();
+	await authenticationProvider.hydrateFromK8sToken();
 }
 
 export function deactivate(): void {

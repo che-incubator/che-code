@@ -19,24 +19,24 @@ import { ResourceMonitor } from './resource-monitor';
 let resourceMonitorPLugin: ResourceMonitor;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  const inversifyBinding = new InversifyBinding();
-  const container = await inversifyBinding.initBindings();
+	const inversifyBinding = new InversifyBinding();
+	const container = await inversifyBinding.initBindings();
 
-  const workspaceService = await getWorkspaceService();
-  const namespace = await workspaceService.getNamespace();
-  const podName = await workspaceService.getPodName();
+	const workspaceService = await getWorkspaceService();
+	const namespace = await workspaceService.getNamespace();
+	const podName = await workspaceService.getPodName();
 
-  resourceMonitorPLugin = container.get(ResourceMonitor);
-  resourceMonitorPLugin.start(context, namespace, podName);
+	resourceMonitorPLugin = container.get(ResourceMonitor);
+	resourceMonitorPLugin.start(context, namespace, podName);
 }
 
 export async function getWorkspaceService(): Promise<any> {
-  const extensionApi = vscode.extensions.getExtension('eclipse-che.api');
-  if (!extensionApi) {
-    throw new Error("Extension 'eclipse-che.api' is not installed");
-  }
+	const extensionApi = vscode.extensions.getExtension('eclipse-che.api');
+	if (!extensionApi) {
+		throw new Error("Extension 'eclipse-che.api' is not installed");
+	}
 
-  await extensionApi.activate();
-  const cheApi: any = extensionApi?.exports;
-  return cheApi.getWorkspaceService();
+	await extensionApi.activate();
+	const cheApi: any = extensionApi?.exports;
+	return cheApi.getWorkspaceService();
 }

@@ -11,5 +11,5 @@
 /* eslint-disable header/header */
 
 describe('no-op', () => {
-    it('no-op', () => {});
-  });
+	it('no-op', () => { });
+});

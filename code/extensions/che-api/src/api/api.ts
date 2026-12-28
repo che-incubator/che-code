@@ -17,8 +17,8 @@ import { GithubService } from './github-service';
 import { TelemetryService } from './telemetry-service';
 
 export interface Api {
-    getDevfileService(): DevfileService;
-    getWorkspaceService(): WorkspaceService;
-    getGithubService(): GithubService;
-    getTelemetryService(): TelemetryService;
+	getDevfileService(): DevfileService;
+	getWorkspaceService(): WorkspaceService;
+	getGithubService(): GithubService;
+	getTelemetryService(): TelemetryService;
 }

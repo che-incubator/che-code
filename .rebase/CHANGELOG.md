@@ -9,6 +9,12 @@ https://github.com/che-incubator/che-code/pull/725/changes/a0e2f831f5a8d99403abc
 ---
 
 #### @sbouchet
+https://github.com/che-incubator/che-code/pull/882
+
+- code/remote/package.json
+---
+
+#### @sbouchet
 https://github.com/che-incubator/che-code/pull/879
 
 - code/package.json
@@ -866,5 +872,13 @@ https://github.com/che-incubator/che-code/pull/845
 https://github.com/che-incubator/che-code/pull/845
 
 - code/extensions/markdown-language-features/package.json
+---
+
+#### @RomanNikitenko
+https://github.com/che-incubator/che-code/pull/754
+
+- code/src/vs/server/node/webClientServer.ts
+- code/src/vs/workbench/browser/web.api.ts
+- code/src/vs/workbench/browser/web.main.ts
 ---
 

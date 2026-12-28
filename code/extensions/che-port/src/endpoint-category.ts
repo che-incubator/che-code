@@ -15,13 +15,13 @@
  * or from devfile itself
  */
 export enum EndpointCategory {
-  /**
-   * Brought by che-code/che/devworkspace operator
-   */
-  PLUGINS,
+	/**
+	 * Brought by che-code/che/devworkspace operator
+	 */
+	PLUGINS,
 
-  /**
-   * Defined by the user in its devfile
-   */
-  USER,
+	/**
+	 * Defined by the user in its devfile
+	 */
+	USER,
 }

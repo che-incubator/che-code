@@ -21,57 +21,57 @@ import { V1alpha2DevWorkspaceSpecTemplate } from '@devfile/api';
 import * as vscode from 'vscode';
 
 interface DevfileService {
-  get(): Promise<V1alpha2DevWorkspaceSpecTemplate>;
+	get(): Promise<V1alpha2DevWorkspaceSpecTemplate>;
 }
 
 describe('Test EndpointTree data provider', () => {
-  let devfileHandler: DevfileHandler;
-  let endpointsTreeDataProvider: EndpointsTreeDataProvider;
+	let devfileHandler: DevfileHandler;
+	let endpointsTreeDataProvider: EndpointsTreeDataProvider;
 
-  const OLD_ENV = process.env;
-  const getDevfileServiceGet = jest.fn();
-  const devfileService: DevfileService = {
-    get: getDevfileServiceGet
-  };
+	const OLD_ENV = process.env;
+	const getDevfileServiceGet = jest.fn();
+	const devfileService: DevfileService = {
+		get: getDevfileServiceGet
+	};
 
-  const api = {
-    getDevfileService(): DevfileService {
-      return devfileService;
-    }
-  };
-  (vscode.extensions as any).setExtensionExport('eclipse-che.api', api);
+	const api = {
+		getDevfileService(): DevfileService {
+			return devfileService;
+		}
+	};
+	(vscode.extensions as any).setExtensionExport('eclipse-che.api', api);
 
-  beforeEach(async () => {
-    devfileHandler = new DevWorkspaceDevfileHandlerImpl();
-    jest.resetModules();
-    process.env = { ...OLD_ENV };
-  });
+	beforeEach(async () => {
+		devfileHandler = new DevWorkspaceDevfileHandlerImpl();
+		jest.resetModules();
+		process.env = { ...OLD_ENV };
+	});
 
-  afterAll(() => {
-    process.env = OLD_ENV;
-  });
+	afterAll(() => {
+		process.env = OLD_ENV;
+	});
 
-  test('test endpoint tree data provider', async () => {
-    const output = await fs.readFile(__dirname + '/devworkspace-flattened.yaml', 'utf-8');
-    const devfile = jsYaml.load(output);
-    getDevfileServiceGet.mockResolvedValue(devfile);
+	test('test endpoint tree data provider', async () => {
+		const output = await fs.readFile(__dirname + '/devworkspace-flattened.yaml', 'utf-8');
+		const devfile = jsYaml.load(output);
+		getDevfileServiceGet.mockResolvedValue(devfile);
 
-    const listeningPort: ListeningPort[] = [{ portNumber: 3000, interfaceListen: '0.0.0.0' }];
-    const endpoints = await devfileHandler.getEndpoints();
-    endpointsTreeDataProvider = new EndpointsTreeDataProvider();
-    endpointsTreeDataProvider['showPluginEndpoints'] = true;
-    endpointsTreeDataProvider.updateEndpoints(endpoints, listeningPort);
+		const listeningPort: ListeningPort[] = [{ portNumber: 3000, interfaceListen: '0.0.0.0' }];
+		const endpoints = await devfileHandler.getEndpoints();
+		endpointsTreeDataProvider = new EndpointsTreeDataProvider();
+		endpointsTreeDataProvider['showPluginEndpoints'] = true;
+		endpointsTreeDataProvider.updateEndpoints(endpoints, listeningPort);
 
-    const children = await endpointsTreeDataProvider.getChildren();
+		const children = await endpointsTreeDataProvider.getChildren();
 
-    expect(children).toBeDefined();
-    expect(Array.isArray(children)).toBe(true);
-    expect(children!.length).toBe(1);
+		expect(children).toBeDefined();
+		expect(Array.isArray(children)).toBe(true);
+		expect(children!.length).toBe(1);
 
-    const firstElement = endpointsTreeDataProvider.getTreeItem(children![0]);
-    expect(firstElement.label).toBe('Public');
+		const firstElement = endpointsTreeDataProvider.getTreeItem(children![0]);
+		expect(firstElement.label).toBe('Public');
 
-    // const secondElement = endpointsTreeDataProvider.getTreeItem(children![1]);
-    // expect(secondElement.label).toBe('Internal');
-  });
+		// const secondElement = endpointsTreeDataProvider.getTreeItem(children![1]);
+		// expect(secondElement.label).toBe('Internal');
+	});
 });

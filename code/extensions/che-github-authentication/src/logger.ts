@@ -17,29 +17,29 @@ export const CHANNEL_NAME = 'Che GitHub Authentication';
 
 @injectable()
 export class Logger {
-  private outputChannel: vscode.LogOutputChannel;
+	private outputChannel: vscode.LogOutputChannel;
 
-  constructor() {
-    this.outputChannel = vscode.window.createOutputChannel(CHANNEL_NAME, { log: true });
-  }
+	constructor() {
+		this.outputChannel = vscode.window.createOutputChannel(CHANNEL_NAME, { log: true });
+	}
 
-  info(message: string): void {
-    this.outputChannel.info(message);
-  }
+	info(message: string): void {
+		this.outputChannel.info(message);
+	}
 
-  warn(message: string): void {
-    this.outputChannel.warn(message);
-  }
+	warn(message: string): void {
+		this.outputChannel.warn(message);
+	}
 
-  error(message: string): void {
-    this.outputChannel.error(message);
-  }
+	error(message: string): void {
+		this.outputChannel.error(message);
+	}
 
-  debug(message: string): void {
-    this.outputChannel.debug(message);
-  }
+	debug(message: string): void {
+		this.outputChannel.debug(message);
+	}
 
-  trace(message: string): void {
-    this.outputChannel.trace(message);
-  }
+	trace(message: string): void {
+		this.outputChannel.trace(message);
+	}
 }
