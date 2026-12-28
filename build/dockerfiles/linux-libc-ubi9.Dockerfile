@@ -77,6 +77,15 @@ RUN git init .
 # change network timeout (slow using multi-arch build)
 RUN npm config set fetch-retry-mintimeout 100000 && npm config set fetch-retry-maxtimeout 600000
 
+# @vscode/vsce-sign, @github/copilot and @parcel/watcher have no prebuilt binaries
+# for ppc64le/s390x, and build_from_source in remote/.npmrc makes node-gyp download
+# headers from nodejs.org, which times out. Disable them before npm install.
+COPY build/scripts/helper/disable-unsupported-install-scripts.mjs /tmp/disable-unsupported-install-scripts.mjs
+# hadolint ignore=SC3014
+RUN if [ "$(uname -m)" != "x86_64" ] && [ "$(uname -m)" != "aarch64" ]; then \
+      node /tmp/disable-unsupported-install-scripts.mjs /checode-compilation; \
+    fi
+
 # node-gyp's make generator execs gyp entrypoints via shebang; UBI npm may ship them without +x
 RUN chmod +x \
       /usr/lib/node_modules/npm/node_modules/node-gyp/gyp/gyp_main.py \
@@ -92,7 +101,11 @@ RUN NODE_ARCH=$(echo "console.log(process.arch)" | node) \
     && mkdir -p /checode-compilation/.build/node/v${NODE_VERSION}/linux-${NODE_ARCH} \
     && echo "caching /checode-compilation/.build/node/v${NODE_VERSION}/linux-${NODE_ARCH}/node" \
     && cp /usr/bin/node /checode-compilation/.build/node/v${NODE_VERSION}/linux-${NODE_ARCH}/node \
-    && NODE_OPTIONS="--max-old-space-size=8192" ./node_modules/.bin/gulp copy-codicons compile-non-native-extensions-build compile-copilot-extension-build compile-extension-media-build \
+    && if [ "$(uname -m)" = "x86_64" ] || [ "$(uname -m)" = "aarch64" ]; then \
+    NODE_OPTIONS="--max-old-space-size=8192" ./node_modules/.bin/gulp copy-codicons compile-non-native-extensions-build compile-copilot-extension-build compile-extension-media-build; \
+    else \
+    NODE_OPTIONS="--max-old-space-size=8192" ./node_modules/.bin/gulp copy-codicons compile-non-native-extensions-build compile-extension-media-build; \
+    fi \
     && npx tsc --project src/tsconfig.json --noEmit --skipLibCheck \
     && NODE_OPTIONS="--max-old-space-size=8192" node build/next/index.ts bundle --minify --nls --mangle-privates --target server-web --out out-vscode-reh-web-min \
     && NODE_OPTIONS="--max-old-space-size=8192" ./node_modules/.bin/gulp vscode-reh-web-linux-${NODE_ARCH}-min-ci \
@@ -197,3 +210,4 @@ RUN npm install \
 # Store the content of the result
 FROM scratch as linux-libc-content
 COPY --from=linux-libc-ubi9-builder /checode /checode-linux-libc/ubi9
+

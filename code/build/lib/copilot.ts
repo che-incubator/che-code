@@ -270,6 +270,15 @@ export function prepareBuiltInCopilotRipgrepShim(platform: string, arch: string,
 	const copilotPackagePlatformArch = toCopilotPackagePlatformArch(platform, arch);
 	const tgrepPlatformArch = toCopilotTgrepPlatformArch(platform, arch);
 
+	// che-code: skip targets that have no @github/copilot platform package
+	// (e.g. linux-ppc64/s390x — see `copilotPlatforms`); the built-in copilot
+	// extension is not packaged for them either, so there is no SDK directory
+	// and no native shim to prepare. Supported platforms never reach this
+	// branch. Mirrors the guard in materializeBuiltInCopilotSdkPlatformFiles.
+	if (!copilotPlatforms.includes(copilotPackagePlatformArch)) {
+		return;
+	}
+
 	const extensionNodeModules = path.join(builtInCopilotExtensionDir, 'node_modules');
 	const copilotBase = path.join(extensionNodeModules, '@github', 'copilot');
 	const copilotSdkBase = path.join(copilotBase, 'sdk');
