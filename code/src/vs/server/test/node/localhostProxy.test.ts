@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { parseProxyPath, parseProxyUpgradeUrl } from '../../node/che/localhostProxy.js';
+import { parseProxyPath, parseProxyRequestUrl } from '../../node/che/localhostProxy.js';
 
 suite('che/localhostProxy', () => {
 
@@ -48,27 +48,27 @@ suite('che/localhostProxy', () => {
 
 	test('parses a proxy upgrade URL without a server base path', () => {
 		assert.deepStrictEqual(
-			parseProxyUpgradeUrl('/proxy/34601/webview/socket.io/?EIO=4&transport=websocket', undefined, ''),
+			parseProxyRequestUrl('/proxy/34601/webview/socket.io/?EIO=4&transport=websocket', undefined, ''),
 			{ port: 34601, targetPath: '/webview/socket.io/?EIO=4&transport=websocket' }
 		);
-		assert.deepStrictEqual(parseProxyUpgradeUrl('/', undefined, ''), undefined);
-		assert.deepStrictEqual(parseProxyUpgradeUrl('/', undefined, '/'), undefined);
+		assert.deepStrictEqual(parseProxyRequestUrl('/', undefined, ''), undefined);
+		assert.deepStrictEqual(parseProxyRequestUrl('/', undefined, '/'), undefined);
 	});
 
 	test('parses a proxy upgrade URL behind a server base and product path', () => {
 		// path-based routing: workspace served under a forwarded prefix
 		assert.deepStrictEqual(
-			parseProxyUpgradeUrl('/workspaces/ns/proxy/34601/webview', '/workspaces/ns', ''),
+			parseProxyRequestUrl('/workspaces/ns/proxy/34601/webview', '/workspaces/ns', ''),
 			{ port: 34601, targetPath: '/webview' }
 		);
 		// product path right after the base path
 		assert.deepStrictEqual(
-			parseProxyUpgradeUrl('/workspaces/ns/stable-abc/proxy/34601', '/workspaces/ns', '/stable-abc'),
+			parseProxyRequestUrl('/workspaces/ns/stable-abc/proxy/34601', '/workspaces/ns', '/stable-abc'),
 			{ port: 34601, targetPath: '/' }
 		);
 		// base path that does not prefix the URL stays untouched
 		assert.deepStrictEqual(
-			parseProxyUpgradeUrl('/proxy/34601/x', '/workspaces/ns', ''),
+			parseProxyRequestUrl('/proxy/34601/x', '/workspaces/ns', ''),
 			{ port: 34601, targetPath: '/x' }
 		);
 	});

@@ -39,7 +39,7 @@ import { IServerEnvironmentService, ServerParsedArgs } from './serverEnvironment
 import { IServerLifetimeService } from './serverLifetimeService.js';
 import { getRemoteResourceResponseHeaders } from './remoteResourceResponse.js';
 import { setupServerServices, SocketServer } from './serverServices.js';
-import { tryProxyWebSocketUpgrade } from './che/localhostProxy.js';
+import { parseProxyRequestUrl, tryProxyWebSocketUpgrade } from './che/localhostProxy.js';
 import { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';
 const require = createRequire(import.meta.url);
 
@@ -114,8 +114,9 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 	}
 
 	public async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-		// Only serve GET requests
-		if (req.method !== 'GET') {
+		// Only serve GET requests; any method is allowed for the localhost
+		// port proxy route (see che/localhostProxy.ts)
+		if (req.method !== 'GET' && !parseProxyRequestUrl(req.url ?? '', this._serverBasePath, this._serverProductPath)) {
 			return serveError(req, res, 405, `Unsupported method ${req.method}`);
 		}
 

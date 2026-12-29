@@ -5,7 +5,7 @@
     },
     {
         "from": "import { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';",
-        "by": "import { tryProxyWebSocketUpgrade } from './che/localhostProxy.js';\nimport { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';"
+        "by": "import { parseProxyRequestUrl, tryProxyWebSocketUpgrade } from './che/localhostProxy.js';\nimport { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';"
     },
     {
         "from": "\tpublic handleUpgrade(req: http.IncomingMessage, socket: net.Socket) {\n\t\tlet reconnectionToken = generateUuid();",
@@ -14,5 +14,9 @@
     {
         "from": "\thandleUpgrade(req: http.IncomingMessage, socket: net.Socket): void;",
         "by": "\thandleUpgrade(req: http.IncomingMessage, socket: net.Socket, head?: Buffer): void;"
+    },
+    {
+        "from": "\t\t// Only serve GET requests\n\t\tif (req.method !== 'GET') {\n\t\t\treturn serveError(req, res, 405, `Unsupported method ${req.method}`);\n\t\t}",
+        "by": "\t\t// Only serve GET requests; any method is allowed for the localhost\n\t\t// port proxy route (see che/localhostProxy.ts)\n\t\tif (req.method !== 'GET' && !parseProxyRequestUrl(req.url ?? '', this._serverBasePath, this._serverProductPath)) {\n\t\t\treturn serveError(req, res, 405, `Unsupported method ${req.method}`);\n\t\t}"
     }
 ]

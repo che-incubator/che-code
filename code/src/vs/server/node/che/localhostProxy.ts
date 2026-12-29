@@ -130,13 +130,14 @@ function proxyWebSocketUpgrade(req: http.IncomingMessage, socket: net.Socket, he
 }
 
 /**
- * Parses a WebSocket upgrade request URL against the proxy route: resolves
- * relative URLs, strips the server base and product path the same way
- * `RemoteExtensionHostAgentServer.handleRequest` does for HTTP requests, and
- * returns the proxy target (port plus target path with query), or `undefined`
- * when the URL does not address the proxy route.
+ * Parses a request URL against the proxy route: resolves relative URLs,
+ * strips the server base and product path the same way
+ * `RemoteExtensionHostAgentServer.handleRequest` does, and returns the proxy
+ * target (port plus target path with query), or `undefined` when the URL does
+ * not address the proxy route. Used both for plain HTTP requests (e.g. to
+ * allow non-GET methods) and for WebSocket upgrades.
  */
-export function parseProxyUpgradeUrl(requestUrl: string, serverBasePath: string | undefined, serverProductPath: string): { port: number; targetPath: string } | undefined {
+export function parseProxyRequestUrl(requestUrl: string, serverBasePath: string | undefined, serverProductPath: string): { port: number; targetPath: string } | undefined {
 	let parsedUrl: URL;
 	try {
 		parsedUrl = requestUrl.startsWith('/')
@@ -169,7 +170,7 @@ export function parseProxyUpgradeUrl(requestUrl: string, serverBasePath: string 
  * should keep handling it.
  */
 export function tryProxyWebSocketUpgrade(req: http.IncomingMessage, socket: net.Socket, head: Buffer | undefined, requestUrl: string, serverBasePath: string | undefined, serverProductPath: string): boolean {
-	const proxyTarget = parseProxyUpgradeUrl(requestUrl, serverBasePath, serverProductPath);
+	const proxyTarget = parseProxyRequestUrl(requestUrl, serverBasePath, serverProductPath);
 	if (!proxyTarget) {
 		return false;
 	}
