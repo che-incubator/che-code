@@ -39,19 +39,25 @@ const PROXY_PATH = 'proxy';
 function createResolveExternalUri(serverBasePath: string | undefined): IExternalUriResolver {
 	return (uri: URI): Promise<URI> => {
 		const localhostMatch = extractLocalHostUriMetaDataForPortMapping(uri);
-		if (!localhostMatch || uri.authority === mainWindow.location.host) {
-			// not a localhost URI, or the workbench itself is served from
-			// localhost (development setup) - return it unmodified
+		if (!localhostMatch) {
+			// not a localhost URI - return it unmodified
+			return Promise.resolve(uri);
+		}
+		if (uri.authority === mainWindow.location.host) {
+			// the workbench itself is served from localhost (development setup)
+			console.info(`[LocalhostProxy] Keeping localhost URI because it matches the workbench host: ${uri.toString(true)}`);
 			return Promise.resolve(uri);
 		}
 		const base = (serverBasePath ?? '').replace(/\/+$/, '');
 		const proxyUrl = new URL(`${base}/${PROXY_PATH}/${localhostMatch.port}/`, mainWindow.location.href);
 		const proxyUri = URI.parse(proxyUrl.toString());
-		return Promise.resolve(proxyUri.with({
+		const resolved = proxyUri.with({
 			path: proxyUri.path.replace(/\/$/, '') + uri.path,
 			query: uri.query,
 			fragment: uri.fragment,
-		}));
+		});
+		console.info(`[LocalhostProxy] Rewrote ${uri.toString(true)} -> ${resolved.toString(true)} (serverBasePath=${JSON.stringify(serverBasePath)})`);
+		return Promise.resolve(resolved);
 	};
 }
 
@@ -63,6 +69,7 @@ function createResolveExternalUri(serverBasePath: string | undefined): IExternal
  */
 function createTunnelProvider(): ITunnelProvider {
 	const tunnelFactory: ITunnelFactory = (tunnelOptions: ITunnelOptions, _tunnelCreationOptions: TunnelCreationOptions) => {
+		console.info(`[LocalhostProxy] Tunnel factory: port ${tunnelOptions.remoteAddress.port}`);
 		const onDidDispose = new Emitter<void>();
 		let isDisposed = false;
 		return Promise.resolve({
@@ -134,6 +141,7 @@ export function getCheConfig(serverBasePath?: string): IWorkbenchConstructionOpt
 	// localhost port proxy support (e.g. GitLab Duo webviews): rewrite
 	// asExternalUri() results to the server-side proxy route and enable
 	// the built-in Ports view with working proxy URLs
+	console.info(`[LocalhostProxy] Enabled with serverBasePath=${JSON.stringify(serverBasePath ?? null)}`);
 	return {
 		...workbenchConfiguration,
 		resolveExternalUri: createResolveExternalUri(serverBasePath),

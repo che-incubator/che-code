@@ -26,6 +26,17 @@ import { CharCode } from '../../../base/common/charCode.js';
 const PROXY_PATH = '/proxy';
 
 /**
+ * Warns when a pathname looks like it addresses the proxy route but does not
+ * match it - typically a workspace URL prefix that a reverse proxy did not
+ * strip before forwarding to this server.
+ */
+function warnIfProxyLikeButUnmatched(pathname: string): void {
+	if (pathname.includes(`${PROXY_PATH}/`)) {
+		console.warn(`[LocalhostProxy] Proxy-like path did not match the proxy route (server base or product path not stripped?): ${pathname}`);
+	}
+}
+
+/**
  * Parses a proxy pathname of the form `/proxy/<port>/<rest>` (after the server
  * base and product path have been stripped) and returns the validated target
  * port together with the remaining target path (with a leading `/`).
@@ -55,6 +66,7 @@ export function parseProxyPath(pathname: string): { port: number; targetPath: st
  * absolute URLs from the Host header keep working.
  */
 function proxyHttpRequest(req: http.IncomingMessage, res: http.ServerResponse, port: number, targetPath: string): void {
+	console.info(`[LocalhostProxy] HTTP ${req.method} -> 127.0.0.1:${port}${targetPath}`);
 	const headers: http.IncomingHttpHeaders = { ...req.headers };
 	// hop-by-hop headers must not be forwarded
 	delete headers.connection;
@@ -76,7 +88,7 @@ function proxyHttpRequest(req: http.IncomingMessage, res: http.ServerResponse, p
 		}
 	);
 	proxyReq.on('error', error => {
-		console.error(`[WebClientServer] Failed to proxy request to port ${port}: ${error}`);
+		console.error(`[LocalhostProxy] Failed to proxy request to port ${port}: ${error}`);
 		if (!res.headersSent) {
 			res.writeHead(502, { 'Content-Type': 'text/plain' });
 		}
@@ -96,6 +108,7 @@ function proxyHttpRequest(req: http.IncomingMessage, res: http.ServerResponse, p
 export function tryProxyHttpRequest(req: http.IncomingMessage, res: http.ServerResponse, pathname: string, search: string): boolean {
 	const proxyTarget = parseProxyPath(pathname);
 	if (!proxyTarget) {
+		warnIfProxyLikeButUnmatched(pathname);
 		return false;
 	}
 	proxyHttpRequest(req, res, proxyTarget.port, proxyTarget.targetPath + search);
@@ -109,6 +122,7 @@ export function tryProxyHttpRequest(req: http.IncomingMessage, res: http.ServerR
  * Required for Socket.IO connections of extension-hosted webviews.
  */
 function proxyWebSocketUpgrade(req: http.IncomingMessage, socket: net.Socket, head: Buffer | undefined, port: number, targetPath: string): void {
+	console.info(`[LocalhostProxy] WebSocket upgrade -> 127.0.0.1:${port}${targetPath}`);
 	const target = net.connect(port, '127.0.0.1', () => {
 		let request = `${req.method} ${targetPath} HTTP/${req.httpVersion}\r\n`;
 		for (let i = 0; i < req.rawHeaders.length; i += 2) {
@@ -123,7 +137,7 @@ function proxyWebSocketUpgrade(req: http.IncomingMessage, socket: net.Socket, he
 		target.pipe(socket);
 	});
 	target.on('error', error => {
-		console.error(`[WebClientServer] Failed to proxy WebSocket connection to port ${port}: ${error}`);
+		console.error(`[LocalhostProxy] Failed to proxy WebSocket connection to port ${port}: ${error}`);
 		socket.end('HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n');
 	});
 	socket.on('error', () => target.destroy());
@@ -159,6 +173,7 @@ export function parseProxyRequestUrl(requestUrl: string, serverBasePath: string 
 	}
 	const proxyTarget = parseProxyPath(pathname);
 	if (!proxyTarget) {
+		warnIfProxyLikeButUnmatched(pathname);
 		return undefined;
 	}
 	return { port: proxyTarget.port, targetPath: proxyTarget.targetPath + parsedUrl.search };
