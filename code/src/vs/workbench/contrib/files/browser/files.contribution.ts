@@ -476,6 +476,16 @@ configurationRegistry.registerConfiguration({
 				]
 			}
 		},
+		'explorer.enableDownload': {
+			'type': 'boolean',
+			'description': nls.localize('enableDownload', "Controls whether downloading files from Explorer is enabled."),
+			'default': false
+		},
+		'explorer.enableUpload': {
+			'type': 'boolean',
+			'description': nls.localize('enableUpload', "Controls whether uploading files from Explorer is enabled."),
+			'default': false
+		},
 		'explorer.enableDragAndDrop': {
 			'type': 'boolean',
 			'description': nls.localize('enableDragAndDrop', "Controls whether the Explorer should allow to move files and folders via drag and drop. This setting only effects drag and drop from inside the Explorer."),
