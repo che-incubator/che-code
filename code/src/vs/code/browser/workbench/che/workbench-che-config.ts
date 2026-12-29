@@ -10,14 +10,86 @@
  ***********************************************************************/
 /* eslint-disable header/header */
 
+import { Emitter } from '../../../../base/common/event.js';
+import { URI } from '../../../../base/common/uri.js';
+import { mainWindow } from '../../../../base/browser/window.js';
 import { ColorScheme } from '../../../../platform/theme/common/theme.js';
-import { IInitialColorTheme, IWindowIndicator, IWorkbenchConstructionOptions } from '../../../../workbench/browser/web.api.js';
+import { extractLocalHostUriMetaDataForPortMapping } from '../../../../platform/tunnel/common/tunnel.js';
+import { IExternalUriResolver, IInitialColorTheme, ITunnel, ITunnelFactory, ITunnelOptions, ITunnelProvider, IWindowIndicator, IWorkbenchConstructionOptions, TunnelCreationOptions } from '../../../../workbench/browser/web.api.js';
 
 /**
  * Built time configuration (do NOT modify the value below)
  * Modify workbench-config.json file to apply a change for the configuration
  */
 const workbenchConfiguration = { /*BUILD->INSERT_WORKBENCH_CONFIGURATION*/ } as IWorkbenchConstructionOptions;
+
+/**
+ * The route under which the server exposes localhost ports of the workspace
+ * container; see parseProxyPath in code/src/vs/server/node/che/webClientServer.ts.
+ */
+const PROXY_PATH = 'proxy';
+
+/**
+ * Rewrites localhost URIs to the server-side proxy route so that webviews of
+ * extensions running local HTTP servers (e.g. GitLab Duo) can reach them from
+ * the browser. Desktop VS Code tunnels such ports automatically; browser
+ * embedders are expected to provide this via the `resolveExternalUri`
+ * construction option, which `asExternalUri()` consults.
+ */
+function createResolveExternalUri(serverBasePath: string | undefined): IExternalUriResolver {
+	return (uri: URI): Promise<URI> => {
+		const localhostMatch = extractLocalHostUriMetaDataForPortMapping(uri);
+		if (!localhostMatch || uri.authority === mainWindow.location.host) {
+			// not a localhost URI, or the workbench itself is served from
+			// localhost (development setup) - return it unmodified
+			return Promise.resolve(uri);
+		}
+		const base = (serverBasePath ?? '').replace(/\/+$/, '');
+		const proxyUrl = new URL(`${base}/${PROXY_PATH}/${localhostMatch.port}/`, mainWindow.location.href);
+		const proxyUri = URI.parse(proxyUrl.toString());
+		return Promise.resolve(proxyUri.with({
+			path: proxyUri.path.replace(/\/$/, '') + uri.path,
+			query: uri.query,
+			fragment: uri.fragment,
+		}));
+	};
+}
+
+/**
+ * A minimal tunnel factory that reports forwarded ports as plain localhost
+ * addresses. The workbench resolves them through `resolveExternalUri` (see
+ * TunnelFactoryContribution), which rewrites them to the proxy route, so ports
+ * forwarded from the built-in Ports view get working public URLs.
+ */
+function createTunnelProvider(): ITunnelProvider {
+	const tunnelFactory: ITunnelFactory = (tunnelOptions: ITunnelOptions, _tunnelCreationOptions: TunnelCreationOptions) => {
+		const onDidDispose = new Emitter<void>();
+		let isDisposed = false;
+		return Promise.resolve({
+			remoteAddress: tunnelOptions.remoteAddress,
+			// the workbench rewrites this address through resolveExternalUri
+			// into a proxy URL, see TunnelFactoryContribution.forwardPort
+			localAddress: `localhost:${tunnelOptions.remoteAddress.port}`,
+			onDidDispose: onDidDispose.event,
+			dispose: () => {
+				if (!isDisposed) {
+					isDisposed = true;
+					onDidDispose.fire();
+					onDidDispose.dispose();
+				}
+			},
+		} satisfies ITunnel);
+	};
+	return {
+		tunnelFactory,
+		features: {
+			elevation: false,
+			public: true,
+			privacyOptions: [],
+			protocol: true,
+		},
+	};
+}
 
 const windowIndicator: IWindowIndicator = {
 	label: `$(eclipse-che) Eclipse Che`,
@@ -55,9 +127,16 @@ const defaultWorkbenchConfiguration = {
 	initialColorTheme
 };
 
-export function getCheConfig(): IWorkbenchConstructionOptions {
+export function getCheConfig(serverBasePath?: string): IWorkbenchConstructionOptions {
 	if (Object.keys(workbenchConfiguration).length === 0) {
 		Object.assign(workbenchConfiguration, defaultWorkbenchConfiguration);
 	}
-	return workbenchConfiguration;
+	// localhost port proxy support (e.g. GitLab Duo webviews): rewrite
+	// asExternalUri() results to the server-side proxy route and enable
+	// the built-in Ports view with working proxy URLs
+	return {
+		...workbenchConfiguration,
+		resolveExternalUri: createResolveExternalUri(serverBasePath),
+		tunnelProvider: createTunnelProvider(),
+	};
 }

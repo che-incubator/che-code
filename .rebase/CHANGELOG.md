@@ -2,6 +2,19 @@
 
 The file to keep a list of changed files which will potentially help to resolve rebase conflicts.
 
+#### @RomanNikitenko
+https://github.com/che-incubator/che-code/pull/887
+
+- code/src/vs/server/node/che/webClientServer.ts
+- code/src/vs/server/node/che/localhostProxy.ts
+- code/src/vs/code/browser/workbench/che/workbench-che-config.ts
+- code/src/vs/server/test/node/localhostProxy.test.ts
+- code/src/server-main.ts
+- code/src/vs/server/node/remoteExtensionHostAgentServer.ts
+- code/src/vs/server/node/webClientServer.ts
+- code/src/vs/code/browser/workbench/workbench.ts
+---
+
 #### @sbouchet
 https://github.com/che-incubator/che-code/pull/882
 

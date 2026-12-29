@@ -2,5 +2,17 @@
     {
         "from": "return void res.end(this._productService.commit || '');\n\t\t}\n\n\t\t// Delay shutdown",
         "by": "return void res.end(this._productService.commit || '');\n\t\t}\n\n\t\tif (pathname === '/healthz') {\n\t\t\tres.writeHead(200, { 'Content-Type': 'text/plain' });\n\t\t\treturn void res.end('OK');\n\t\t}\n\n\t\t// Delay shutdown"
+    },
+    {
+        "from": "import { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';",
+        "by": "import { tryProxyWebSocketUpgrade } from './che/localhostProxy.js';\nimport { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';"
+    },
+    {
+        "from": "\tpublic handleUpgrade(req: http.IncomingMessage, socket: net.Socket) {\n\t\tlet reconnectionToken = generateUuid();",
+        "by": "\tpublic handleUpgrade(req: http.IncomingMessage, socket: net.Socket, head?: Buffer) {\n\t\t// localhost port proxy support (e.g. webviews of extensions that run\n\t\t// local HTTP servers); see che/webClientServer.ts\n\t\tif (req.url && tryProxyWebSocketUpgrade(req, socket, head, req.url, this._serverBasePath, this._serverProductPath)) {\n\t\t\treturn;\n\t\t}\n\t\tlet reconnectionToken = generateUuid();"
+    },
+    {
+        "from": "\thandleUpgrade(req: http.IncomingMessage, socket: net.Socket): void;",
+        "by": "\thandleUpgrade(req: http.IncomingMessage, socket: net.Socket, head?: Buffer): void;"
     }
 ]

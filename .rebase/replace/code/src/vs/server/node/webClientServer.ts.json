@@ -1,7 +1,7 @@
 [
     {
         "from": "import type * as http from 'http';",
-        "by": "import * as http from 'http';\nimport { getCheInitialKeybindings, getCheRedirectLocation, tryServeCompressedFile } from './che/webClientServer.js';"
+        "by": "import * as http from 'http';\nimport { getCheInitialKeybindings, getCheRedirectLocation, tryServeCompressedFile } from './che/webClientServer.js';\nimport { tryProxyHttpRequest } from './che/localhostProxy.js';"
     },
     {
         "from": "\t\tconst stat = await promises.stat(filePath); // throws an error if file doesn't exist\n\t\tif (cacheControl === CacheControl.ETAG) {",
@@ -18,5 +18,9 @@
     {
         "from": "callbackRoute: callbackRoute\n\t\t};",
         "by": "callbackRoute: callbackRoute,\n\t\t\tcheInitialKeybindings: await getCheInitialKeybindings(),\n\t\t};"
+    },
+    {
+        "from": "\t\t\tif (pathname.startsWith(WEB_EXTENSION_PATH) && pathname.charCodeAt(WEB_EXTENSION_PATH.length) === CharCode.Slash) {\n\t\t\t\t// extension resource support\n\t\t\t\treturn this._handleWebExtensionResource(req, res, pathname.substring(WEB_EXTENSION_PATH.length));\n\t\t\t}\n\n\t\t\treturn serveError(req, res, 404, 'Not found.');",
+        "by": "\t\t\tif (pathname.startsWith(WEB_EXTENSION_PATH) && pathname.charCodeAt(WEB_EXTENSION_PATH.length) === CharCode.Slash) {\n\t\t\t\t// extension resource support\n\t\t\t\treturn this._handleWebExtensionResource(req, res, pathname.substring(WEB_EXTENSION_PATH.length));\n\t\t\t}\n\t\t\t// localhost port proxy support (e.g. webviews of extensions that run local HTTP servers)\n\t\t\tif (tryProxyHttpRequest(req, res, pathname, parsedUrl.search)) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\treturn serveError(req, res, 404, 'Not found.');"
     }
 ]

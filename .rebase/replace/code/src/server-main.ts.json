@@ -10,5 +10,9 @@
     {
         "from": "\t\tif (_remoteExtensionHostAgentServer) {\n\t\t\t_remoteExtensionHostAgentServer.dispose();\n\t\t}",
         "by": "\t\tif (_remoteExtensionHostAgentServer) {\n\t\t\t_remoteExtensionHostAgentServer.dispose();\n\t\t\t_remoteExtensionHostAgentServer = null;\n\t\t}"
+    },
+    {
+        "from": "\tserver.on('upgrade', async (req, socket) => {\n\t\tif (firstWebSocket) {\n\t\t\tfirstWebSocket = false;\n\t\t\tperf.mark('code/server/firstWebSocket');\n\t\t}\n\t\tconst remoteExtensionHostAgentServer = await getRemoteExtensionHostAgentServer();\n\t\t// @ts-expect-error\n\t\treturn remoteExtensionHostAgentServer.handleUpgrade(req, socket);\n\t});",
+        "by": "\tserver.on('upgrade', async (req, socket, head) => {\n\t\tif (firstWebSocket) {\n\t\t\tfirstWebSocket = false;\n\t\t\tperf.mark('code/server/firstWebSocket');\n\t\t}\n\t\tconst remoteExtensionHostAgentServer = await getRemoteExtensionHostAgentServer();\n\t\t// @ts-expect-error\n\t\treturn remoteExtensionHostAgentServer.handleUpgrade(req, socket, head);\n\t});"
     }
 ]

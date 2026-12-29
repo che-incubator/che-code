@@ -13,11 +13,11 @@
   },
   {
     "from": "}\n\tconst config: IWorkbenchConstructionOptions",
-    "by": "}\n\n\tconst cheConfig = getCheConfig();\n\tconst config: IWorkbenchConstructionOptions"
+    "by": "}\n\n\tconst config: IWorkbenchConstructionOptions"
   },
   {
     "from": "const secretStorageKeyPath = readCookie('vscode-secret-key-path');",
-    "by": "const secretStorageKeyPath = readCookie('vscode-secret-key-path') || '/';"
+    "by": "const cheConfig = getCheConfig(config.serverBasePath);\n\tconst secretStorageKeyPath = readCookie('vscode-secret-key-path') || '/';"
   },
   {
     "from": "...config,",

@@ -6,6 +6,7 @@
 import { createReadStream, promises } from 'fs';
 import * as http from 'http';
 import { getCheInitialKeybindings, getCheRedirectLocation, tryServeCompressedFile } from './che/webClientServer.js';
+import { tryProxyHttpRequest } from './che/localhostProxy.js';
 import * as cookie from 'cookie';
 import * as crypto from 'crypto';
 import { isEqualOrParent } from '../../base/common/extpath.js';
@@ -207,6 +208,10 @@ export class WebClientServer {
 			if (pathname.startsWith(WEB_EXTENSION_PATH) && pathname.charCodeAt(WEB_EXTENSION_PATH.length) === CharCode.Slash) {
 				// extension resource support
 				return this._handleWebExtensionResource(req, res, pathname.substring(WEB_EXTENSION_PATH.length));
+			}
+			// localhost port proxy support (e.g. webviews of extensions that run local HTTP servers)
+			if (tryProxyHttpRequest(req, res, pathname, parsedUrl.search)) {
+				return;
 			}
 
 			return serveError(req, res, 404, 'Not found.');

@@ -39,6 +39,7 @@ import { IServerEnvironmentService, ServerParsedArgs } from './serverEnvironment
 import { IServerLifetimeService } from './serverLifetimeService.js';
 import { getRemoteResourceResponseHeaders } from './remoteResourceResponse.js';
 import { setupServerServices, SocketServer } from './serverServices.js';
+import { tryProxyWebSocketUpgrade } from './che/localhostProxy.js';
 import { CacheControl, serveError, serveFile, WebClientServer } from './webClientServer.js';
 const require = createRequire(import.meta.url);
 
@@ -203,7 +204,12 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 		return void res.end('Not found');
 	}
 
-	public handleUpgrade(req: http.IncomingMessage, socket: net.Socket) {
+	public handleUpgrade(req: http.IncomingMessage, socket: net.Socket, head?: Buffer) {
+		// localhost port proxy support (e.g. webviews of extensions that run
+		// local HTTP servers); see che/webClientServer.ts
+		if (req.url && tryProxyWebSocketUpgrade(req, socket, head, req.url, this._serverBasePath, this._serverProductPath)) {
+			return;
+		}
 		let reconnectionToken = generateUuid();
 		let isReconnection = false;
 		let skipWebSocketFrames = false;
@@ -603,7 +609,7 @@ export interface IServerAPI {
 	/**
 	 * Do not remove!!. Called from server-main.js
 	 */
-	handleUpgrade(req: http.IncomingMessage, socket: net.Socket): void;
+	handleUpgrade(req: http.IncomingMessage, socket: net.Socket, head?: Buffer): void;
 	/**
 	 * Do not remove!!. Called from server-main.js
 	 */
