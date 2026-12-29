@@ -44,6 +44,23 @@ export async function getCheInitialKeybindings(): Promise<string | null | undefi
 	}
 }
 
+/**
+ * Reassembles a possibly comma-separated `x-forwarded-prefix` value into a
+ * single base path. Chained reverse proxies (e.g. the OpenShift router and
+ * the Che gateway) each append the prefix they stripped, producing a list
+ * like `/namespace/workspace, /port`; the actual base path is the
+ * concatenation of all parts. Single-value prefixes pass through unchanged.
+ */
+export function normalizeForwardedPrefix(forwardedPrefix: string): string {
+	const joined = forwardedPrefix
+		.split(',')
+		.map(part => part.trim().replace(/\/+$/, ''))
+		.filter(part => part.length > 0)
+		.map(part => part.startsWith('/') ? part : `/${part}`)
+		.join('');
+	return joined.length > 0 ? joined : '/';
+}
+
 const compressibleMimeTypes = new Set([
 	'text/html', 'text/javascript', 'text/css', 'text/plain',
 	'application/json', 'image/svg+xml',

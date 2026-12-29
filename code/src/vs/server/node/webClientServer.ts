@@ -5,7 +5,7 @@
 
 import { createReadStream, promises } from 'fs';
 import * as http from 'http';
-import { getCheInitialKeybindings, getCheRedirectLocation, tryServeCompressedFile } from './che/webClientServer.js';
+import { getCheInitialKeybindings, getCheRedirectLocation, normalizeForwardedPrefix, tryServeCompressedFile } from './che/webClientServer.js';
 import { tryProxyHttpRequest } from './che/localhostProxy.js';
 import * as cookie from 'cookie';
 import * as crypto from 'crypto';
@@ -324,7 +324,8 @@ export class WebClientServer {
 
 		// Prefix routes with basePath for clients
 		const forwardedPrefix = getFirstHeader('x-forwarded-prefix');
-		const basePath = forwardedPrefix && isSafeBasePath(forwardedPrefix) ? forwardedPrefix : this._basePath;
+		// reassemble a possibly comma-separated list of prefixes stripped by chained proxies (Che)
+		const basePath = forwardedPrefix && isSafeBasePath(forwardedPrefix) ? normalizeForwardedPrefix(forwardedPrefix) : this._basePath;
 
 		const queryConnectionTokens = parsedUrl.searchParams.getAll(connectionTokenQueryName);
 		if (queryConnectionTokens.length === 1) {
