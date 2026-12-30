@@ -55,6 +55,15 @@ npm run hygiene            # Full hygiene check (formatting, imports, layers)
 npm run valid-layers-check # Architecture layer validation
 ```
 
+### Fast type check before handing over changes (inside `code/`)
+The container image build (`build/dockerfiles/linux-libc-*.Dockerfile`) runs `npx tsc --project src/tsconfig.json --noEmit --skipLibCheck` as its first compilation step, so a type error surfaces in CI only after several minutes of building. Two local signals do not cover this: `npm run transpile-client` does not type check, and IDE diagnostics only report files the language server has analyzed (a newly created file looks clean until opened in the editor).
+
+Before proposing a change for review, or pushing any change under `code/src/`, run:
+```bash
+cd code && npm run typecheck-client
+```
+It executes the exact CI command and takes ~10 seconds. A red result blocks the handover.
+
 ### Launcher (`launcher/`)
 ```bash
 cd launcher
