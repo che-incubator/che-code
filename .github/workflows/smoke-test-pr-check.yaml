@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2023-2025 Red Hat, Inc.
+# Copyright (c) 2023-2026 Red Hat, Inc.
 # This program and the accompanying materials are made
 # available under the terms of the Eclipse Public License 2.0
 # which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -12,18 +12,62 @@
 
 name: Smoke Test
 
-# Trigger the workflow on pull request
+# Run the smoke test on every pull request. Do not add a paths filter:
+# the 'smoke-test' job is a required status check, and a workflow skipped
+# by a paths filter never reports the check, so such pull requests stay
+# pending in the merge box forever. The 'changes' job below decides
+# whether the smoke test itself has to run.
 on:
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - devfile.yaml
-      - '.che/*'
-      - '.rebase/*'
 env:
   LOCAL_TEST_DIR: /tmp
 jobs:
+  changes:
+    runs-on: ubuntu-22.04
+    permissions:
+      pull-requests: read
+    outputs:
+      smoke: ${{ steps.check.outputs.smoke }}
+    steps:
+      - name: Detect if the smoke test is needed
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          #
+          # list the files changed by the pull request; the previous names
+          # of renamed files are included, so a file renamed from or to a
+          # documentation path is detected as well
+          #
+          if FILES="$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)')" && [ -n "$FILES" ]
+          then
+            #
+            # the smoke test is not needed when the pull request changes
+            # documentation or rebase configuration only:
+            # '**/*.md', 'devfile.yaml', '.che/*', '.rebase/*'
+            #
+            if printf '%s\n' "$FILES" | grep -qvE '\.md$|^devfile\.yaml$|^\.che/|^\.rebase/'
+            then
+              echo "smoke=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "smoke=false" >> "$GITHUB_OUTPUT"
+              echo "The pull request changes documentation or rebase configuration only - the smoke test is skipped."
+            fi
+          else
+            #
+            # the list of changed files could not be loaded - run the smoke test
+            #
+            echo "smoke=true" >> "$GITHUB_OUTPUT"
+            echo "Failed to list the files changed by the pull request - the smoke test will run."
+          fi
+
   smoke-test:
+    needs: changes
+    # a skipped job reports the 'smoke-test' check as 'skipped', and branch
+    # protection treats a skipped required check as success
+    if: always() && needs.changes.outputs.smoke != 'false'
     runs-on: ubuntu-22.04
     steps:
 
