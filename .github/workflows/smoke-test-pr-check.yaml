@@ -37,9 +37,11 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           #
-          # list the files changed by the pull request
+          # list the files changed by the pull request; the previous names
+          # of renamed files are included, so a file renamed from or to a
+          # documentation path is detected as well
           #
-          if FILES="$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename')" && [ -n "$FILES" ]
+          if FILES="$(gh api --paginate "repos/${REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)')" && [ -n "$FILES" ]
           then
             #
             # the smoke test is not needed when the pull request changes
